@@ -1,0 +1,455 @@
+import { useState, useEffect, useCallback } from 'react';
+import {
+  Menu,
+  X,
+  Check,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  BookMarked,
+  Wrench,
+  Sparkles,
+} from 'lucide-react';
+import { CHAPTERS, SUBJECTS, getChapterById } from './data/curriculum';
+import type { ActiveView, FontSizeMode, MistakeRecord, QuizQuestion } from './types';
+import { LessonCard } from './components/LessonCard';
+import { ComparisonSection } from './components/ComparisonSection';
+import { RoundingSimulator } from './components/RoundingSimulator';
+import { StatsCalculator } from './components/StatsCalculator';
+import { ChapterQuiz } from './components/ChapterQuiz';
+import { MistakeBookView } from './components/MistakeBookView';
+import { ToolsView } from './components/ToolsView';
+
+const STORAGE_KEYS = {
+  mastered: 'metrologist_mastered_chapters_v1',
+  mistakes: 'metrologist_mistakes_v1',
+  fontSize: 'metrologist_font_size_v1',
+  lastChapter: 'metrologist_last_chapter_v1',
+};
+
+function readStorage<T>(key: string, fallback: T): T {
+  try {
+    const raw = window.localStorage.getItem(key);
+    if (!raw) return fallback;
+    return JSON.parse(raw) as T;
+  } catch {
+    return fallback;
+  }
+}
+
+export default function App() {
+  const [activeChapterId, setActiveChapterId] = useState<string>(() =>
+    readStorage<string>(STORAGE_KEYS.lastChapter, 'ch1')
+  );
+  const [activeView, setActiveView] = useState<ActiveView>('chapter');
+  const [masteredIds, setMasteredIds] = useState<string[]>(() =>
+    readStorage<string[]>(STORAGE_KEYS.mastered, [])
+  );
+  const [mistakes, setMistakes] = useState<MistakeRecord[]>(() =>
+    readStorage<MistakeRecord[]>(STORAGE_KEYS.mistakes, [])
+  );
+  const [fontSize, setFontSize] = useState<FontSizeMode>(() =>
+    readStorage<FontSizeMode>(STORAGE_KEYS.fontSize, 'normal')
+  );
+  const [drawerOpen, setDrawerOpen] = useState(false);
+
+  // Sync font size attribute to <html>
+  useEffect(() => {
+    document.documentElement.setAttribute('data-font-size', fontSize);
+    try {
+      window.localStorage.setItem(STORAGE_KEYS.fontSize, JSON.stringify(fontSize));
+    } catch {
+      // ignore storage errors
+    }
+  }, [fontSize]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(STORAGE_KEYS.mastered, JSON.stringify(masteredIds));
+    } catch {
+      // ignore
+    }
+  }, [masteredIds]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(STORAGE_KEYS.mistakes, JSON.stringify(mistakes));
+    } catch {
+      // ignore
+    }
+  }, [mistakes]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(STORAGE_KEYS.lastChapter, JSON.stringify(activeChapterId));
+    } catch {
+      // ignore
+    }
+  }, [activeChapterId]);
+
+  const currentChapter = getChapterById(activeChapterId);
+  const currentIndex = CHAPTERS.findIndex((c) => c.id === currentChapter.id);
+  const prevChapter = currentIndex > 0 ? CHAPTERS[currentIndex - 1] : null;
+  const nextChapter = currentIndex < CHAPTERS.length - 1 ? CHAPTERS[currentIndex + 1] : null;
+
+  const isCurrentMastered = masteredIds.includes(currentChapter.id);
+  const progressPercent = Math.round((masteredIds.length / CHAPTERS.length) * 100);
+
+  const selectChapter = (chapterId: string) => {
+    setActiveChapterId(chapterId);
+    setActiveView('chapter');
+    setDrawerOpen(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const toggleMastered = (chapterId: string) => {
+    setMasteredIds((prev) =>
+      prev.includes(chapterId) ? prev.filter((id) => id !== chapterId) : [...prev, chapterId]
+    );
+  };
+
+  const handleRecordMistake = useCallback((question: QuizQuestion, wrongSelected: string[]) => {
+    setMistakes((prev) => {
+      const existing = prev.find((m) => m.questionId === question.id);
+      if (existing) {
+        return prev.map((m) =>
+          m.questionId === question.id
+            ? {
+                ...m,
+                wrongAnswers: wrongSelected,
+                wrongCount: m.wrongCount + 1,
+                lastWrongAt: Date.now(),
+              }
+            : m
+        );
+      }
+      return [
+        ...prev,
+        {
+          questionId: question.id,
+          chapterId: question.chapterId,
+          wrongAnswers: wrongSelected,
+          wrongCount: 1,
+          lastWrongAt: Date.now(),
+        },
+      ];
+    });
+  }, []);
+
+  const handleRemoveMistake = (questionId: string) => {
+    setMistakes((prev) => prev.filter((m) => m.questionId !== questionId));
+  };
+
+  const handleClearMistakes = () => {
+    setMistakes([]);
+  };
+
+  return (
+    <div className="app-shell">
+      {/* 顶部护眼导航与进度栏 */}
+      <header className="topbar">
+        <div className="topbar-left">
+          <button
+            type="button"
+            className="menu-btn"
+            aria-label="打开章节目录"
+            onClick={() => setDrawerOpen(true)}
+          >
+            <Menu size={20} />
+            <span>目录</span>
+          </button>
+
+          <div className="progress-widget" aria-label={`学习进度：已掌握 ${masteredIds.length} 章，共 ${CHAPTERS.length} 章`}>
+            <span className="progress-label">
+              学习进度：{masteredIds.length} / {CHAPTERS.length} 章
+            </span>
+            <div className="progress-track" aria-hidden="true">
+              <div className="progress-fill" style={{ width: `${progressPercent}%` }} />
+            </div>
+            <span className="progress-pct">{progressPercent}%</span>
+          </div>
+        </div>
+
+        <div className="topbar-actions">
+          <button
+            type="button"
+            className={`top-pill-btn ${activeView === 'tools' ? 'active' : ''}`}
+            onClick={() => {
+              setActiveView(activeView === 'tools' ? 'chapter' : 'tools');
+              setDrawerOpen(false);
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+          >
+            <Wrench size={18} />
+            <span className="hide-xs">小工具</span>
+          </button>
+
+          <button
+            type="button"
+            className={`top-pill-btn mistake-btn ${mistakes.length > 0 ? 'has-mistakes' : ''} ${
+              activeView === 'mistakes' ? 'active' : ''
+            }`}
+            onClick={() => {
+              setActiveView(activeView === 'mistakes' ? 'chapter' : 'mistakes');
+              setDrawerOpen(false);
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+          >
+            <BookMarked size={18} />
+            <span>错题本</span>
+            {mistakes.length > 0 && <span className="count-badge">{mistakes.length}</span>}
+          </button>
+
+          <div className="font-toggle" role="group" aria-label="字号调节">
+            <button
+              type="button"
+              className={`font-toggle-btn ${fontSize === 'normal' ? 'active' : ''}`}
+              aria-pressed={fontSize === 'normal'}
+              onClick={() => setFontSize('normal')}
+            >
+              标准
+            </button>
+            <button
+              type="button"
+              className={`font-toggle-btn ${fontSize === 'large' ? 'active' : ''}`}
+              aria-pressed={fontSize === 'large'}
+              onClick={() => setFontSize('large')}
+            >
+              大字
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div className="app-body">
+        {/* 移动端抽屉遮罩 */}
+        <div
+          className={`sidebar-backdrop ${drawerOpen ? 'open' : ''}`}
+          onClick={() => setDrawerOpen(false)}
+          aria-hidden="true"
+        />
+
+        {/* 左侧章节目录（手机端抽屉） */}
+        <aside className={`sidebar ${drawerOpen ? 'open' : ''}`} aria-label="课程章节目录">
+          <div className="sidebar-brand">
+            <h1 className="sidebar-brand-title">二级注册计量师</h1>
+            <p className="sidebar-brand-sub">零基础大白话 · 适老化护眼备考堂</p>
+          </div>
+
+          <div className="sidebar-drawer-header">
+            <strong style={{ color: 'var(--brand-primary)', fontSize: '1.05rem' }}>
+              课程章节目录
+            </strong>
+            <button
+              type="button"
+              className="sidebar-close-btn"
+              onClick={() => setDrawerOpen(false)}
+            >
+              <X size={18} />
+              <span>收起</span>
+            </button>
+          </div>
+
+          {SUBJECTS.map((subject) => (
+            <div key={subject.id} className="subject-group">
+              <div className="subject-heading">
+                {subject.code} · {subject.name}
+              </div>
+              <ul className="chapter-nav-list">
+                {subject.chapterIds.map((chId) => {
+                  const ch = getChapterById(chId);
+                  const isActive = activeView === 'chapter' && activeChapterId === ch.id;
+                  const isMastered = masteredIds.includes(ch.id);
+
+                  return (
+                    <li key={ch.id}>
+                      <button
+                        type="button"
+                        className={`chapter-nav-btn ${isActive ? 'active' : ''} ${
+                          isMastered ? 'mastered' : ''
+                        }`}
+                        onClick={() => selectChapter(ch.id)}
+                      >
+                        <span className="chapter-num-pill">
+                          {isMastered ? <Check size={16} strokeWidth={3} /> : ch.chapterNumber}
+                        </span>
+                        <span className="chapter-nav-text">
+                          第 {ch.chapterNumber} 章：{ch.shortTitle}
+                          {isMastered && <span className="chapter-mastered-tag">已会</span>}
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
+
+          <hr className="sidebar-divider" />
+
+          <div className="sidebar-quick-actions">
+            <button
+              type="button"
+              className={`chapter-nav-btn ${activeView === 'tools' ? 'active' : ''}`}
+              onClick={() => {
+                setActiveView('tools');
+                setDrawerOpen(false);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+            >
+              <span className="chapter-num-pill">
+                <Wrench size={15} />
+              </span>
+              <span className="chapter-nav-text">实用交互小工具（修约/计算）</span>
+            </button>
+
+            <button
+              type="button"
+              className={`chapter-nav-btn ${activeView === 'mistakes' ? 'active' : ''}`}
+              onClick={() => {
+                setActiveView('mistakes');
+                setDrawerOpen(false);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+            >
+              <span
+                className="chapter-num-pill"
+                style={
+                  mistakes.length > 0
+                    ? { background: 'var(--danger-primary)', color: '#fff' }
+                    : undefined
+                }
+              >
+                {mistakes.length}
+              </span>
+              <span className="chapter-nav-text">我的错题本（考前突击）</span>
+            </button>
+          </div>
+        </aside>
+
+        {/* 右侧学习主区域 */}
+        <main className="main-content">
+          {activeView === 'mistakes' ? (
+            <MistakeBookView
+              mistakes={mistakes}
+              onRemoveMistake={handleRemoveMistake}
+              onClearAll={handleClearMistakes}
+              onJumpToChapter={selectChapter}
+              onBack={() => setActiveView('chapter')}
+            />
+          ) : activeView === 'tools' ? (
+            <ToolsView onBack={() => setActiveView('chapter')} />
+          ) : (
+            <div className="content-container">
+              {/* 章节头 */}
+              <section className="chapter-hero">
+                <div className="chapter-meta-row">
+                  <span className="subject-badge">{currentChapter.subjectName}</span>
+                  <span className="time-badge">
+                    <Clock size={16} />
+                    <span>预计阅读 {currentChapter.estimatedMinutes} 分钟</span>
+                  </span>
+                </div>
+                <h1 className="chapter-title">
+                  第 {currentChapter.chapterNumber} 章：{currentChapter.title}
+                </h1>
+                <p className="chapter-tagline">{currentChapter.tagline}</p>
+
+                <div className="study-tips-strip">
+                  <Sparkles
+                    size={18}
+                    style={{ flexShrink: 0, marginTop: 3, color: 'var(--brand-primary)' }}
+                  />
+                  <span>
+                    学习节奏建议：先看绿色<strong>「说人话」</strong>和蓝色
+                    <strong>「举个例子」</strong>听明白，再重点背橙色
+                    <strong>「避坑口诀」</strong>，最后做完本页随堂测验，点底部大按钮打卡！
+                  </span>
+                </div>
+              </section>
+
+              {/* 第 1~6 章：三段式学习卡片 */}
+              {currentChapter.lessons.length > 0 && (
+                <div className="lessons-stack">
+                  {currentChapter.lessons.map((lesson) => (
+                    <LessonCard key={lesson.id} lesson={lesson} />
+                  ))}
+                </div>
+              )}
+
+              {/* 第 7 章：终极对比表 + 多选题保分攻略 */}
+              {currentChapter.comparisonTables && currentChapter.comparisonTables.length > 0 && (
+                <ComparisonSection
+                  tables={currentChapter.comparisonTables}
+                  strategy={currentChapter.examStrategy}
+                />
+              )}
+
+              {/* 第 3 章内嵌修约模拟器 / 第 6 章内嵌基础计算演练器 */}
+              {currentChapter.embeddedTool === 'rounding' && <RoundingSimulator />}
+              {currentChapter.embeddedTool === 'stats' && <StatsCalculator />}
+
+              {/* 每章随堂测验 */}
+              <ChapterQuiz
+                chapterId={currentChapter.id}
+                questions={currentChapter.quiz}
+                onRecordMistake={handleRecordMistake}
+              />
+
+              {/* 章节底部大号「这章学会了」按钮 + 上下章切换 */}
+              <footer className="chapter-footer">
+                <p style={{ margin: 0, color: 'var(--text-secondary)', fontWeight: 600 }}>
+                  {isCurrentMastered
+                    ? '太棒了！这一章您已经打卡掌握，进度已自动保存在本机。'
+                    : '把上面的口诀顺一遍、随堂测验做完，就可以点下面大按钮打卡记录进度啦！'}
+                </p>
+
+                <button
+                  type="button"
+                  className={`master-big-btn ${isCurrentMastered ? 'is-mastered' : ''}`}
+                  onClick={() => toggleMastered(currentChapter.id)}
+                >
+                  <CheckCircle2 size={24} />
+                  <span>
+                    {isCurrentMastered ? '✓ 这章已经学会了（再点可取消）' : '这章学会了！点我打卡'}
+                  </span>
+                </button>
+
+                <div className="chapter-nav-footer">
+                  {prevChapter ? (
+                    <button
+                      type="button"
+                      className="secondary-btn"
+                      onClick={() => selectChapter(prevChapter.id)}
+                    >
+                      <ChevronLeft size={19} />
+                      <span>
+                        上一章：第 {prevChapter.chapterNumber} 章 {prevChapter.shortTitle}
+                      </span>
+                    </button>
+                  ) : (
+                    <span />
+                  )}
+
+                  {nextChapter && (
+                    <button
+                      type="button"
+                      className="primary-btn"
+                      onClick={() => selectChapter(nextChapter.id)}
+                    >
+                      <span>
+                        下一章：第 {nextChapter.chapterNumber} 章 {nextChapter.shortTitle}
+                      </span>
+                      <ChevronRight size={19} />
+                    </button>
+                  )}
+                </div>
+              </footer>
+            </div>
+          )}
+        </main>
+      </div>
+    </div>
+  );
+}
