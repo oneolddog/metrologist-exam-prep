@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   Menu,
   X,
@@ -13,9 +13,18 @@ import {
   Flame,
   ClipboardList,
   RotateCcw,
+  FileText,
 } from 'lucide-react';
 import { CHAPTERS, SUBJECTS, ALL_QUESTIONS_BY_ID, getChapterById } from './data/curriculum';
-import type { ActiveView, FontSizeMode, MistakeRecord, QuizQuestion } from './types';
+import { BUILTIN_PAST_PAPERS } from './data/pastPapers';
+import type {
+  ActiveView,
+  FontSizeMode,
+  MistakeRecord,
+  PastPaperBestRecord,
+  PastPaperSet,
+  QuizQuestion,
+} from './types';
 import { LessonCard } from './components/LessonCard';
 import { ComparisonSection } from './components/ComparisonSection';
 import { RoundingSimulator } from './components/RoundingSimulator';
@@ -25,6 +34,7 @@ import { MistakeBookView } from './components/MistakeBookView';
 import { ToolsView } from './components/ToolsView';
 import { CheatsheetView } from './components/CheatsheetView';
 import { MockExamView } from './components/MockExamView';
+import { PastPapersView } from './components/PastPapersView';
 import { ConfirmDialog } from './components/ConfirmDialog';
 import { StudyGuideCard } from './components/StudyGuideCard';
 
@@ -33,6 +43,8 @@ const STORAGE_KEYS = {
   mistakes: 'metrologist_mistakes_v1',
   fontSize: 'metrologist_font_size_v1',
   lastChapter: 'metrologist_last_chapter_v1',
+  customPapers: 'metrologist_custom_past_papers_v1',
+  paperBests: 'metrologist_past_paper_bests_v1',
 };
 
 function readStorage<T>(key: string, fallback: T): T {
@@ -59,8 +71,29 @@ export default function App() {
   const [fontSize, setFontSize] = useState<FontSizeMode>(() =>
     readStorage<FontSizeMode>(STORAGE_KEYS.fontSize, 'normal')
   );
+  const [customPapers, setCustomPapers] = useState<PastPaperSet[]>(() =>
+    readStorage<PastPaperSet[]>(STORAGE_KEYS.customPapers, [])
+  );
+  const [paperBests, setPaperBests] = useState<Record<string, PastPaperBestRecord>>(() =>
+    readStorage<Record<string, PastPaperBestRecord>>(STORAGE_KEYS.paperBests, {})
+  );
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [resetModalOpen, setResetModalOpen] = useState(false);
+
+  const allPastPapers = useMemo(
+    () => [...BUILTIN_PAST_PAPERS, ...customPapers],
+    [customPapers]
+  );
+
+  const pastPaperQuestionsById = useMemo(() => {
+    const map: Record<string, QuizQuestion & { paperTitle: string }> = {};
+    for (const p of allPastPapers) {
+      for (const q of p.questions) {
+        map[q.id] = { ...q, paperTitle: p.title };
+      }
+    }
+    return map;
+  }, [allPastPapers]);
 
   // Sync font size attribute to <html> so every view scales consistently
   useEffect(() => {
@@ -68,7 +101,7 @@ export default function App() {
     try {
       window.localStorage.setItem(STORAGE_KEYS.fontSize, JSON.stringify(fontSize));
     } catch {
-      // ignore storage errors
+      // ignore
     }
   }, [fontSize]);
 
@@ -95,6 +128,22 @@ export default function App() {
       // ignore
     }
   }, [activeChapterId]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(STORAGE_KEYS.customPapers, JSON.stringify(customPapers));
+    } catch {
+      // ignore
+    }
+  }, [customPapers]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(STORAGE_KEYS.paperBests, JSON.stringify(paperBests));
+    } catch {
+      // ignore
+    }
+  }, [paperBests]);
 
   const currentChapter = getChapterById(activeChapterId);
   const currentIndex = CHAPTERS.findIndex((c) => c.id === currentChapter.id);
@@ -123,40 +172,57 @@ export default function App() {
     );
   };
 
-  const handleRecordMistake = useCallback((question: QuizQuestion, wrongSelected: string[]) => {
-    setMistakes((prev) => {
-      const existing = prev.find((m) => m.questionId === question.id);
-      if (existing) {
-        return prev.map((m) =>
-          m.questionId === question.id
-            ? {
-                ...m,
-                wrongAnswers: wrongSelected,
-                wrongCount: m.wrongCount + 1,
-                lastWrongAt: Date.now(),
-              }
-            : m
-        );
-      }
-      return [
-        ...prev,
-        {
-          questionId: question.id,
-          chapterId: question.chapterId,
-          wrongAnswers: wrongSelected,
-          wrongCount: 1,
-          lastWrongAt: Date.now(),
-        },
-      ];
-    });
-  }, []);
+  const handleRecordMistake = useCallback(
+    (
+      question: QuizQuestion,
+      wrongSelected: string[],
+      paperMeta?: { paperId: string; paperTitle: string }
+    ) => {
+      setMistakes((prev) => {
+        const existing = prev.find((m) => m.questionId === question.id);
+        if (existing) {
+          return prev.map((m) =>
+            m.questionId === question.id
+              ? {
+                  ...m,
+                  wrongAnswers: wrongSelected,
+                  wrongCount: m.wrongCount + 1,
+                  lastWrongAt: Date.now(),
+                  paperId: paperMeta?.paperId ?? m.paperId,
+                  paperTitle: paperMeta?.paperTitle ?? m.paperTitle,
+                }
+              : m
+          );
+        }
+        return [
+          ...prev,
+          {
+            questionId: question.id,
+            chapterId: question.chapterId,
+            paperId: paperMeta?.paperId,
+            paperTitle: paperMeta?.paperTitle,
+            wrongAnswers: wrongSelected,
+            wrongCount: 1,
+            lastWrongAt: Date.now(),
+          },
+        ];
+      });
+    },
+    []
+  );
 
   const handleBulkAddMistakes = useCallback(
-    (items: { question: QuizQuestion; wrongSelected: string[] }[]) => {
+    (
+      items: {
+        question: QuizQuestion;
+        wrongSelected: string[];
+        paperMeta?: { paperId: string; paperTitle: string };
+      }[]
+    ) => {
       setMistakes((prev) => {
         const next = [...prev];
         const now = Date.now();
-        for (const { question, wrongSelected } of items) {
+        for (const { question, wrongSelected, paperMeta } of items) {
           const idx = next.findIndex((m) => m.questionId === question.id);
           if (idx >= 0) {
             next[idx] = {
@@ -164,11 +230,15 @@ export default function App() {
               wrongAnswers: wrongSelected,
               wrongCount: next[idx].wrongCount + 1,
               lastWrongAt: now,
+              paperId: paperMeta?.paperId ?? next[idx].paperId,
+              paperTitle: paperMeta?.paperTitle ?? next[idx].paperTitle,
             };
           } else {
             next.push({
               questionId: question.id,
               chapterId: question.chapterId,
+              paperId: paperMeta?.paperId,
+              paperTitle: paperMeta?.paperTitle,
               wrongAnswers: wrongSelected,
               wrongCount: 1,
               lastWrongAt: now,
@@ -189,9 +259,22 @@ export default function App() {
     setMistakes([]);
   };
 
+  const handleAddCustomPaper = (paper: PastPaperSet) => {
+    setCustomPapers((prev) => [paper, ...prev]);
+  };
+
+  const handleDeleteCustomPaper = (paperId: string) => {
+    setCustomPapers((prev) => prev.filter((p) => p.id !== paperId));
+  };
+
+  const handleSaveBestRecord = (paperId: string, record: PastPaperBestRecord) => {
+    setPaperBests((prev) => ({ ...prev, [paperId]: record }));
+  };
+
   const handleResetAllProgress = () => {
     setMasteredIds([]);
     setMistakes([]);
+    setPaperBests({});
     setActiveChapterId('ch1');
     setResetModalOpen(false);
     setDrawerOpen(false);
@@ -202,12 +285,14 @@ export default function App() {
   const handleExportBackup = () => {
     const payload = {
       app: 'metrologist-exam-prep',
-      version: 1,
+      version: 2,
       exportedAt: new Date().toISOString(),
       masteredIds,
       mistakes,
       fontSize,
       activeChapterId,
+      customPapers,
+      paperBests,
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -230,6 +315,8 @@ export default function App() {
         mistakes?: unknown;
         fontSize?: unknown;
         activeChapterId?: unknown;
+        customPapers?: unknown;
+        paperBests?: unknown;
       };
       if (!parsed || parsed.app !== 'metrologist-exam-prep') {
         return {
@@ -239,6 +326,18 @@ export default function App() {
       }
 
       const validChapterSet = new Set(CHAPTERS.map((c) => c.id));
+      const nextCustomPapers = Array.isArray(parsed.customPapers)
+        ? (parsed.customPapers as PastPaperSet[]).filter(
+            (p) => Boolean(p && typeof p.id === 'string' && Array.isArray(p.questions))
+          )
+        : customPapers;
+
+      const allKnownQuestionIds = new Set<string>([
+        ...Object.keys(ALL_QUESTIONS_BY_ID),
+        ...BUILTIN_PAST_PAPERS.flatMap((p) => p.questions.map((q) => q.id)),
+        ...nextCustomPapers.flatMap((p) => p.questions.map((q) => q.id)),
+      ]);
+
       const nextMastered = Array.isArray(parsed.masteredIds)
         ? parsed.masteredIds.filter((id): id is string => typeof id === 'string' && validChapterSet.has(id))
         : [];
@@ -248,12 +347,16 @@ export default function App() {
               Boolean(m) &&
               typeof m === 'object' &&
               typeof (m as MistakeRecord).questionId === 'string' &&
-              Boolean(ALL_QUESTIONS_BY_ID[(m as MistakeRecord).questionId])
+              allKnownQuestionIds.has((m as MistakeRecord).questionId)
           )
         : [];
 
+      setCustomPapers(nextCustomPapers);
       setMasteredIds(nextMastered);
       setMistakes(nextMistakes);
+      if (parsed.paperBests && typeof parsed.paperBests === 'object') {
+        setPaperBests(parsed.paperBests as Record<string, PastPaperBestRecord>);
+      }
       if (parsed.fontSize === 'normal' || parsed.fontSize === 'large') {
         setFontSize(parsed.fontSize);
       }
@@ -263,7 +366,9 @@ export default function App() {
 
       return {
         ok: true,
-        message: `恢复成功！已找回 ${nextMastered.length} 章学习进度和 ${nextMistakes.length} 道错题。`,
+        message: `恢复成功！已找回 ${nextMastered.length} 章学习进度、${nextMistakes.length} 道错题${
+          nextCustomPapers.length > 0 ? `及 ${nextCustomPapers.length} 套自定义真题` : ''
+        }。`,
       };
     } catch {
       return {
@@ -303,6 +408,15 @@ export default function App() {
         </div>
 
         <div className="topbar-actions">
+          <button
+            type="button"
+            className={`top-pill-btn ${activeView === 'past-papers' ? 'active' : ''}`}
+            onClick={() => switchView(activeView === 'past-papers' ? 'chapter' : 'past-papers')}
+          >
+            <FileText size={17} />
+            <span>历年真题</span>
+          </button>
+
           <button
             type="button"
             className={`top-pill-btn ${activeView === 'cheatsheet' ? 'active' : ''}`}
@@ -429,8 +543,24 @@ export default function App() {
 
           <hr className="sidebar-divider" />
 
-          <div className="subject-heading">考前冲刺与工具</div>
+          <div className="subject-heading">真题冲刺与工具</div>
           <div className="sidebar-quick-actions">
+            <button
+              type="button"
+              className={`chapter-nav-btn ${activeView === 'past-papers' ? 'active' : ''}`}
+              onClick={() => switchView('past-papers')}
+            >
+              <span
+                className="chapter-num-pill"
+                style={{ background: 'var(--brand-soft)', color: 'var(--brand-primary)' }}
+              >
+                <FileText size={15} />
+              </span>
+              <span className="chapter-nav-text">
+                历年真题演练（{allPastPapers.length} 套分科卷）
+              </span>
+            </button>
+
             <button
               type="button"
               className={`chapter-nav-btn ${activeView === 'cheatsheet' ? 'active' : ''}`}
@@ -503,7 +633,18 @@ export default function App() {
 
         {/* 右侧学习主区域 */}
         <main className="main-content">
-          {activeView === 'cheatsheet' ? (
+          {activeView === 'past-papers' ? (
+            <PastPapersView
+              papers={allPastPapers}
+              bestRecords={paperBests}
+              onRecordMistake={handleRecordMistake}
+              onBulkAddMistakes={handleBulkAddMistakes}
+              onSaveBestRecord={handleSaveBestRecord}
+              onAddCustomPaper={handleAddCustomPaper}
+              onDeleteCustomPaper={handleDeleteCustomPaper}
+              onBack={() => switchView('chapter')}
+            />
+          ) : activeView === 'cheatsheet' ? (
             <CheatsheetView
               onBack={() => switchView('chapter')}
               onStartMock={() => switchView('mock')}
@@ -518,12 +659,14 @@ export default function App() {
             <MistakeBookView
               mistakes={mistakes}
               masteredCount={masteredIds.length}
+              pastPaperQuestionsById={pastPaperQuestionsById}
               onRemoveMistake={handleRemoveMistake}
               onClearAll={handleClearMistakes}
               onExportBackup={handleExportBackup}
               onImportBackup={handleImportBackup}
               onRequestResetProgress={() => setResetModalOpen(true)}
               onJumpToChapter={selectChapter}
+              onJumpToPastPapers={() => switchView('past-papers')}
               onBack={() => switchView('chapter')}
             />
           ) : activeView === 'tools' ? (
@@ -636,10 +779,10 @@ export default function App() {
                     <button
                       type="button"
                       className="primary-btn"
-                      onClick={() => switchView('mock')}
+                      onClick={() => switchView('past-papers')}
                     >
-                      <ClipboardList size={19} />
-                      <span>全 7 章学完啦！去考一套 20 题模拟卷</span>
+                      <FileText size={19} />
+                      <span>全 7 章学完啦！去刷「历年真题」套卷</span>
                     </button>
                   )}
                 </div>
@@ -656,7 +799,7 @@ export default function App() {
       <ConfirmDialog
         open={resetModalOpen}
         title="确认重置全部学习进度？"
-        description={`重置后，您已打卡的 ${masteredIds.length} 章学习进度和错题本里的 ${mistakes.length} 道错题将会全部清空，回到第 1 章从头开始（您的“标准/大字”字号偏好会保留）。如果您只是想换手机，建议先去「错题本」点“导出备份”再重置！`}
+        description={`重置后，您已打卡的 ${masteredIds.length} 章学习进度、真题模考成绩和错题本里的 ${mistakes.length} 道错题将会全部清空，回到第 1 章从头开始（您的字号偏好和自定义导入真题会保留）。建议先去「错题本」点“导出备份”再重置！`}
         confirmLabel="确认重置，重新开始"
         onConfirm={handleResetAllProgress}
         onCancel={() => setResetModalOpen(false)}

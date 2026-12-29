@@ -8,32 +8,37 @@ import {
   Download,
   Upload,
   RotateCcw,
+  FileText,
 } from 'lucide-react';
-import type { MistakeRecord } from '../types';
+import type { MistakeRecord, QuizQuestion } from '../types';
 import { ALL_QUESTIONS_BY_ID } from '../data/curriculum';
 import { ConfirmDialog } from './ConfirmDialog';
 
 interface MistakeBookViewProps {
   mistakes: MistakeRecord[];
   masteredCount: number;
+  pastPaperQuestionsById: Record<string, QuizQuestion & { paperTitle: string }>;
   onRemoveMistake: (questionId: string) => void;
   onClearAll: () => void;
   onExportBackup: () => void;
   onImportBackup: (file: File) => Promise<{ ok: boolean; message: string }>;
   onRequestResetProgress: () => void;
   onJumpToChapter: (chapterId: string) => void;
+  onJumpToPastPapers: () => void;
   onBack: () => void;
 }
 
 export function MistakeBookView({
   mistakes,
   masteredCount,
+  pastPaperQuestionsById,
   onRemoveMistake,
   onClearAll,
   onExportBackup,
   onImportBackup,
   onRequestResetProgress,
   onJumpToChapter,
+  onJumpToPastPapers,
   onBack,
 }: MistakeBookViewProps) {
   const [revealedIds, setRevealedIds] = useState<Record<string, boolean>>({});
@@ -82,16 +87,16 @@ export function MistakeBookView({
               borderColor: 'var(--danger-border)',
             }}
           >
-            考前突击专用 · 自动收录
+            考前突击专用 · 自动收录（含章节题与真题卷）
           </span>
         </div>
         <h1 className="chapter-title">我的错题本（共 {sortedMistakes.length} 题）</h1>
         <p className="chapter-tagline">
-          平时做错和漏选的题都会自动存到这里（保存在本机浏览器里，刷新不丢）。考前几天专门刷这一页，把每道题弄懂移出，提分最快！
+          随堂测验、模拟考试和历年真题里做错或漏选的题，都会自动收进这里（保存在本机浏览器，刷新不丢）。考前几天专门刷这一页，把每道题弄懂移出，提分最快！
         </p>
       </section>
 
-      {/* 数据备份与重置小工具栏（防换手机丢失 + 考前二刷重置） */}
+      {/* 数据备份与重置小工具栏 */}
       <section className="backup-panel" aria-label="学习数据备份与重置">
         <div className="backup-panel-text">
           <strong>学习记录管理（当前已打卡 {masteredCount} 章 · 错题 {sortedMistakes.length} 道）</strong>
@@ -106,7 +111,7 @@ export function MistakeBookView({
               onExportBackup();
               setBackupNotice({
                 ok: true,
-                message: '已导出学习进度备份文件（.json），换手机后点“导入恢复”就能找回全部进度和错题！',
+                message: '已导出学习进度备份文件（.json），换手机后点“导入恢复”就能找回全部进度、错题与自定义导入真题！',
               });
             }}
           >
@@ -154,7 +159,7 @@ export function MistakeBookView({
           </div>
           <h2 style={{ margin: '0 0 8px', fontSize: '1.25rem' }}>太棒了！错题本目前干干净净</h2>
           <p style={{ margin: '0 0 20px', color: 'var(--text-secondary)' }}>
-            去各章做一做「随堂测验」或考一套「模拟测验」，遇到做错或漏选的题目会自动帮您收集到这里。
+            去各章做「随堂测验」、刷「历年真题」或考「模拟测验」，做错或漏选的题会自动收集到这里。
           </p>
           <button type="button" className="primary-btn" onClick={onBack}>
             回去继续看课做题
@@ -163,8 +168,12 @@ export function MistakeBookView({
       ) : (
         <div className="quiz-list">
           {sortedMistakes.map((record, index) => {
-            const q = ALL_QUESTIONS_BY_ID[record.questionId];
+            const chapterQ = ALL_QUESTIONS_BY_ID[record.questionId];
+            const pastQ = pastPaperQuestionsById[record.questionId];
+            const q = chapterQ ?? pastQ;
             if (!q) return null;
+
+            const isFromPastPaper = Boolean(pastQ && !chapterQ);
             const isRevealed = Boolean(revealedIds[record.questionId]);
 
             return (
@@ -177,9 +186,15 @@ export function MistakeBookView({
                   <span className={`q-type-tag ${q.type}`}>
                     错题 #{index + 1} · {q.type === 'single' ? '单选题' : '多选题'}
                   </span>
-                  <span className="q-point-tag">
-                    来自第 {q.chapterNumber} 章《{q.chapterTitle}》 · 错了 {record.wrongCount} 次
-                  </span>
+                  {isFromPastPaper ? (
+                    <span className="q-point-tag">
+                      来自真题卷《{record.paperTitle ?? pastQ.paperTitle}》 · 错了 {record.wrongCount} 次
+                    </span>
+                  ) : (
+                    <span className="q-point-tag">
+                      来自第 {chapterQ.chapterNumber} 章《{chapterQ.chapterTitle}》 · 错了 {record.wrongCount} 次
+                    </span>
+                  )}
                 </div>
 
                 <p className="question-stem">{q.stem}</p>
@@ -230,18 +245,35 @@ export function MistakeBookView({
                       <strong>大白话解析：</strong>
                       {q.plainExplanation}
                     </p>
+                    {q.pitfallTip && (
+                      <div className="pitfall-inline-tip">
+                        <strong>考场避坑点：</strong>
+                        {q.pitfallTip}
+                      </div>
+                    )}
                   </div>
                 )}
 
                 <div className="mistake-card-actions">
-                  <button
-                    type="button"
-                    className="secondary-btn"
-                    onClick={() => onJumpToChapter(q.chapterId)}
-                  >
-                    <BookOpen size={17} />
-                    <span>回第 {q.chapterNumber} 章重温考点</span>
-                  </button>
+                  {isFromPastPaper ? (
+                    <button
+                      type="button"
+                      className="secondary-btn"
+                      onClick={onJumpToPastPapers}
+                    >
+                      <FileText size={17} />
+                      <span>去「历年真题」再刷套卷</span>
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      className="secondary-btn"
+                      onClick={() => onJumpToChapter(q.chapterId)}
+                    >
+                      <BookOpen size={17} />
+                      <span>回第 {chapterQ.chapterNumber} 章重温考点</span>
+                    </button>
+                  )}
 
                   <button
                     type="button"

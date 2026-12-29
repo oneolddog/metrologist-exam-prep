@@ -2716,3 +2716,355 @@ textarea:focus-visible {
     padding: 18px 16px;
   }
 }
+
+
+/* ==================== 历年真题演练模块 ==================== */
+.honest-source-banner {
+  margin-top: 16px;
+  padding: 13px 16px;
+  background: var(--warn-soft);
+  border: 1.5px solid var(--warn-border);
+  border-radius: var(--radius-sm);
+  color: #5c2a02;
+  font-size: 0.88rem;
+  line-height: 1.65;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.json-importer-card {
+  background: var(--bg-surface);
+  border: 2px solid var(--info-border);
+  border-radius: var(--radius-lg);
+  padding: 20px 22px;
+  margin-bottom: 22px;
+  box-shadow: var(--shadow-card);
+}
+
+.json-importer-head {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.json-importer-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.json-textarea {
+  font-family: ui-monospace, 'Cascadia Mono', 'Microsoft YaHei', monospace;
+  font-size: 0.86rem;
+  min-height: 180px;
+  margin-bottom: 10px;
+}
+
+.paper-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+  gap: 18px;
+  margin-bottom: 32px;
+}
+
+.paper-card {
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-soft);
+  border-top: 5px solid var(--brand-primary);
+  border-radius: var(--radius-lg);
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow-card);
+}
+
+.paper-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.paper-badges-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.paper-subject-mini {
+  font-size: 0.78rem;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+}
+
+.paper-best-pill {
+  font-size: 0.8rem;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.paper-best-pill.passed {
+  background: var(--brand-soft);
+  color: var(--brand-primary);
+  border: 1px solid var(--brand-border);
+}
+
+.paper-best-pill.unpassed {
+  background: var(--warn-soft);
+  color: var(--warn-primary);
+  border: 1px solid var(--warn-border);
+}
+
+.paper-card-title {
+  margin: 0 0 8px;
+  font-size: 1.15rem;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.paper-card-desc {
+  margin: 0 0 14px;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  line-height: 1.65;
+  flex: 1;
+}
+
+.paper-meta-stats {
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  padding: 10px 13px;
+  margin-bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.paper-card-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.paper-mode-btn {
+  flex: 1;
+  min-width: 150px;
+  min-height: 48px;
+  font-size: 0.92rem;
+}
+
+.paper-delete-link {
+  border: none;
+  background: transparent;
+  color: var(--danger-primary);
+  font-size: 0.84rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+}
+
+/* 来源诚实标注小徽章 */
+.source-pill {
+  font-size: 0.76rem;
+  font-weight: 800;
+  padding: 2px 9px;
+  border-radius: 999px;
+}
+
+.source-pill.recall {
+  background: var(--brand-soft);
+  color: var(--brand-primary);
+  border: 1px solid var(--brand-border);
+}
+
+.source-pill.simulated {
+  background: var(--info-soft);
+  color: var(--info-primary);
+  border: 1px solid var(--info-border);
+}
+
+.source-pill.custom {
+  background: var(--warn-deep-bg);
+  color: var(--warn-primary);
+  border: 1px solid var(--warn-border);
+}
+
+/* 背题 / 模考切换分段按钮 */
+.mode-switch-group {
+  display: inline-flex;
+  background: var(--bg-subtle);
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 3px;
+  gap: 4px;
+}
+
+.mode-switch-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  padding: 7px 14px;
+  min-height: 40px;
+  border-radius: 7px;
+  font-size: 0.88rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mode-switch-btn.active {
+  background: var(--brand-primary);
+  color: #ffffff;
+}
+
+.practice-mode-toolbar {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border-strong);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* 考场避坑点高亮行 */
+.pitfall-inline-tip {
+  margin-top: 10px;
+  padding: 9px 13px;
+  background: var(--warn-soft);
+  border: 1px solid var(--warn-border);
+  border-left: 4px solid var(--warn-primary);
+  border-radius: 8px;
+  font-size: 0.9rem;
+  color: #5c2a02;
+  line-height: 1.6;
+}
+
+/* 60% 及格线对比进度条 */
+.auto-saved-mistake-pill {
+  background: var(--bg-surface);
+  color: var(--brand-primary);
+  border: 2px solid var(--brand-primary);
+  font-weight: 800;
+  font-size: 0.9rem;
+  padding: 10px 15px;
+  border-radius: var(--radius-sm);
+}
+
+.passline-visual-box {
+  padding: 16px 24px 18px;
+  border-bottom: 1.5px solid var(--border-soft);
+  background: var(--bg-surface);
+}
+
+.passline-labels {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+.passline-target-tag {
+  color: var(--warn-primary);
+  background: var(--warn-soft);
+  border: 1px solid var(--warn-border);
+  padding: 2px 10px;
+  border-radius: 999px;
+}
+
+.passline-track {
+  position: relative;
+  width: 100%;
+  height: 16px;
+  background: var(--bg-subtle);
+  border-radius: 999px;
+  border: 1px solid var(--border-soft);
+  overflow: visible;
+}
+
+.passline-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.4s ease;
+}
+
+.passline-fill.passed {
+  background: var(--brand-primary);
+}
+
+.passline-fill.unpassed {
+  background: var(--warn-primary);
+}
+
+.passline-marker {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 3px;
+  background: var(--danger-primary);
+  border-radius: 2px;
+}
+
+@media (max-width: 640px) {
+  .topbar-actions {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .topbar-actions .top-pill-btn {
+    padding: 7px 6px;
+    font-size: 0.8rem;
+    gap: 4px;
+    white-space: nowrap;
+  }
+
+  .topbar-actions .font-toggle {
+    grid-column: 1 / -1;
+    justify-content: center;
+    width: 100%;
+  }
+
+  .topbar-actions .font-toggle-btn {
+    flex: 1;
+  }
+
+  .mode-switch-group {
+    width: 100%;
+  }
+
+  .mode-switch-btn {
+    flex: 1;
+    justify-content: center;
+  }
+
+  .paper-card-actions {
+    flex-direction: column;
+  }
+
+  .paper-card-actions button {
+    width: 100%;
+  }
+
+  .passline-visual-box {
+    padding: 14px 16px;
+  }
+}

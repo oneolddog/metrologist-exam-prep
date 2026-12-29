@@ -85,6 +85,30 @@ export interface QuizQuestion {
   correctAnswers: ('A' | 'B' | 'C' | 'D' | 'E')[];
   plainExplanation: string;
   examPoint: string;
+  /** 可选：专门用于历年真题模块的考场避坑点 */
+  pitfallTip?: string;
+  /** 可选：真题来源标识（诚实区分真题回忆、高仿题、用户自定义导入） */
+  sourceTag?: 'recall' | 'simulated' | 'custom';
+  sourceLabel?: string;
+}
+
+export interface PastPaperSet {
+  id: string;
+  subjectId: SubjectId;
+  subjectName: string;
+  yearLabel: string;
+  title: string;
+  description: string;
+  paperSourceNote: string;
+  isCustom?: boolean;
+  questions: QuizQuestion[];
+}
+
+export interface PastPaperBestRecord {
+  bestScore: number;
+  maxScore: number;
+  passed: boolean;
+  takenAt: number;
 }
 
 export interface ChapterData {
@@ -106,6 +130,9 @@ export interface ChapterData {
 export interface MistakeRecord {
   questionId: string;
   chapterId: string;
+  /** 可选：如果是历年真题错题，记录所属套卷 ID */
+  paperId?: string;
+  paperTitle?: string;
   wrongAnswers: string[];
   wrongCount: number;
   lastWrongAt: number;
@@ -113,4 +140,4 @@ export interface MistakeRecord {
 
 export type FontSizeMode = 'normal' | 'large';
 
-export type ActiveView = 'chapter' | 'cheatsheet' | 'mock' | 'mistakes' | 'tools';
+export type ActiveView = 'chapter' | 'cheatsheet' | 'past-papers' | 'mock' | 'mistakes' | 'tools';
