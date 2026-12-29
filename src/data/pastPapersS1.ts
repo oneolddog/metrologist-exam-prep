@@ -103,7 +103,7 @@ export const SUBJECT1_PAST_PAPERS: PastPaperSet[] = [
         ],
         correctAnswers: ['B'],
         plainExplanation:
-          '超级经典的编号题！JJG 一般是检定规程，但凡是 **2000 号段（JJG 20xx）** 的，专门代表“国家计量检定系统表”（画全国量值传递族谱图的文件）。',
+          '超级经典的编号题！JJG 一般是检定规程，但凡是 2000 号段（JJG 20xx） 的，专门代表“国家计量检定系统表”（画全国量值传递族谱图的文件）。',
         pitfallTip: '看见 JJG 别直接闭眼选“检定规程”，先瞄一眼后面的数字是不是 20 开头！',
         examPoint: '计量技术法规编号识别',
       },
@@ -198,7 +198,7 @@ export const SUBJECT1_PAST_PAPERS: PastPaperSet[] = [
         ],
         correctAnswers: ['B'],
         plainExplanation:
-          '查上级证书资料来的，不靠现场重复测多次，稳稳属于 **B 类评定**；把扩展不确定度 U 变回标准不确定度 u_B，直接除以证书给的 k：0.06 ÷ 2 = 0.03 mm！',
+          '查上级证书资料来的，不靠现场重复测多次，稳稳属于 B 类评定；把扩展不确定度 U 变回标准不确定度 u_B，直接除以证书给的 k：0.06 ÷ 2 = 0.03 mm！',
         pitfallTip: '看到证书给的 U，千万别直接拿 U 当 u_B，一定要先除以 k！',
         examPoint: 'B类标准不确定度评定',
       },
@@ -355,7 +355,7 @@ export const SUBJECT1_PAST_PAPERS: PastPaperSet[] = [
         type: 'single',
         sourceTag: 'simulated',
         sourceLabel: '真题风格高仿题（按真题命题编写）',
-        stem: '某医院有四台计量器具，哪一台**不需要**列入强制检定？',
+        stem: '某医院有四台计量器具，哪一台不需要列入强制检定？',
         options: [
           { key: 'A', text: '体检中心给病人做检查用的心电图机' },
           { key: 'B', text: '影像科使用的医用诊断 X 射线机' },
@@ -440,7 +440,7 @@ export const SUBJECT1_PAST_PAPERS: PastPaperSet[] = [
         ],
         correctAnswers: ['A'],
         plainExplanation:
-          '要保留 1 位小数，拟舍弃部分是 .0456，最左一位数字是 **4**（≤4），一眼看死直接舍去 → **15.4**！如果分两步先修成 15.45 再进成 15.5，就掉进连续修约大坑了！',
+          '要保留 1 位小数，拟舍弃部分是 .0456，最左一位数字是 4（≤4），一眼看死直接舍去 → 15.4！如果分两步先修成 15.45 再进成 15.5，就掉进连续修约大坑了！',
         pitfallTip: '修约必须一步到位，严禁从后往前一位一位往上滚雪球！',
         examPoint: '禁止连续修约规则',
       },
@@ -459,7 +459,7 @@ export const SUBJECT1_PAST_PAPERS: PastPaperSet[] = [
         ],
         correctAnswers: ['B'],
         plainExplanation:
-          '从左边第一个非零数字“4”开始数：4、0、8、0，一共 **4 位**有效数字！开头的两个 0 不算，夹在中间的 0 和末尾的 0 全算数！',
+          '从左边第一个非零数字“4”开始数：4、0、8、0，一共 4 位有效数字！开头的两个 0 不算，夹在中间的 0 和末尾的 0 全算数！',
         pitfallTip: '口诀：开头零不算，中间末尾零全算！',
         examPoint: '有效数字位数判定',
       },
@@ -507,7 +507,7 @@ export const SUBJECT1_PAST_PAPERS: PastPaperSet[] = [
         type: 'multiple',
         sourceTag: 'simulated',
         sourceLabel: '真题风格高仿题（按真题命题编写）',
-        stem: '下列法定计量单位的书写方式中，存在**错误**的有？（请把写错的全选出来！）',
+        stem: '下列法定计量单位的书写方式中，存在错误的有？（请把写错的全选出来！）',
         options: [
           { key: 'A', text: '20~30℃' },
           { key: 'B', text: '100 km/小时' },
@@ -516,7 +516,7 @@ export const SUBJECT1_PAST_PAPERS: PastPaperSet[] = [
         ],
         correctAnswers: ['A', 'B', 'C'],
         plainExplanation:
-          '看清题目问的是“存在**错误**的有”！A 缺单位或括号（应写 20℃~30℃ 或 (20~30)℃）；B 中英混搭；C 千写成大写 K。只有 D 是完全规范的，别选 D！',
+          '看清题目问的是“存在错误的有”！A 缺单位或括号（应写 20℃~30℃ 或 (20~30)℃）；B 中英混搭；C 千写成大写 K。只有 D 是完全规范的，别选 D！',
         pitfallTip: '做题一定先圈出题干是让选“正确”还是选“错误”！',
         examPoint: '法定单位纠错综合',
       },

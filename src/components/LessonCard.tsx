@@ -1,11 +1,14 @@
 import { MessageCircle, Lightbulb, AlertTriangle, Calculator, Table2 } from 'lucide-react';
 import type { LessonCardData } from '../types';
+import type { GlossaryEntry } from '../data/glossary';
+import { RichTermText } from './RichTermText';
 
 interface LessonCardProps {
   lesson: LessonCardData;
+  onSelectTerm: (entry: GlossaryEntry) => void;
 }
 
-export function LessonCard({ lesson }: LessonCardProps) {
+export function LessonCard({ lesson, onSelectTerm }: LessonCardProps) {
   return (
     <article className="lesson-card" aria-labelledby={`lesson-title-${lesson.id}`}>
       <header className="lesson-header">
@@ -22,7 +25,9 @@ export function LessonCard({ lesson }: LessonCardProps) {
             <MessageCircle size={17} />
             <span>说人话</span>
           </div>
-          <p className="triad-plain-text">{lesson.plainTalk}</p>
+          <p className="triad-plain-text">
+            <RichTermText text={lesson.plainTalk} onSelectTerm={onSelectTerm} />
+          </p>
         </section>
 
         {/* 第二段：举个例子 + 考场正规叫法 */}
@@ -31,10 +36,14 @@ export function LessonCard({ lesson }: LessonCardProps) {
             <Lightbulb size={17} />
             <span>举个例子</span>
           </div>
-          <p className="triad-text">{lesson.example}</p>
+          <p className="triad-text">
+            <RichTermText text={lesson.example} onSelectTerm={onSelectTerm} />
+          </p>
           <div className="official-term-box">
             <span className="official-term-tag">考场规范说法：</span>
-            <span>{lesson.officialTerm}</span>
+            <span>
+              <RichTermText text={lesson.officialTerm} onSelectTerm={onSelectTerm} />
+            </span>
           </div>
         </section>
 
@@ -44,13 +53,15 @@ export function LessonCard({ lesson }: LessonCardProps) {
             {lesson.keyPoints.map((kp, idx) => (
               <div key={idx} className={`keypoint-item tone-${kp.tone ?? 'neutral'}`}>
                 <div className="keypoint-label">{kp.label}</div>
-                <div className="keypoint-detail">{kp.detail}</div>
+                <div className="keypoint-detail">
+                  <RichTermText text={kp.detail} onSelectTerm={onSelectTerm} />
+                </div>
               </div>
             ))}
           </div>
         )}
 
-        {/* 可选：内嵌直白对照表（如强检目录清单、错误单位写法对照表、三种误差对比等） */}
+        {/* 可选：内嵌直白对照表 */}
         {lesson.miniTable && (
           <section className="mini-table-box">
             <h3 className="mini-table-title">
@@ -72,7 +83,7 @@ export function LessonCard({ lesson }: LessonCardProps) {
                     <tr key={rIdx}>
                       {row.map((cell, cIdx) => (
                         <td key={cIdx} style={cIdx === 0 ? { fontWeight: 800 } : undefined}>
-                          {cell}
+                          <RichTermText text={cell} onSelectTerm={onSelectTerm} />
                         </td>
                       ))}
                     </tr>
@@ -90,13 +101,17 @@ export function LessonCard({ lesson }: LessonCardProps) {
               <Calculator size={20} />
               <span>{lesson.workedExample.title}</span>
             </h3>
-            <p className="worked-scenario">{lesson.workedExample.scenario}</p>
+            <p className="worked-scenario">
+              <RichTermText text={lesson.workedExample.scenario} onSelectTerm={onSelectTerm} />
+            </p>
             <div className="worked-data-pill">{lesson.workedExample.dataText}</div>
             <div className="worked-steps">
               {lesson.workedExample.steps.map((step) => (
                 <div key={step.stepNumber} className="worked-step-card">
                   <div className="worked-step-head">{step.title}</div>
-                  <p className="worked-step-action">{step.action}</p>
+                  <p className="worked-step-action">
+                    <RichTermText text={step.action} onSelectTerm={onSelectTerm} />
+                  </p>
                   {step.calculatorHint && (
                     <div className="calc-hint">计算器怎么按：{step.calculatorHint}</div>
                   )}
@@ -116,7 +131,9 @@ export function LessonCard({ lesson }: LessonCardProps) {
           </div>
           <ul className="pitfall-list">
             {lesson.pitfalls.map((pitfall, idx) => (
-              <li key={idx}>{pitfall}</li>
+              <li key={idx}>
+                <RichTermText text={pitfall} onSelectTerm={onSelectTerm} />
+              </li>
             ))}
           </ul>
           <div className="mnemonic-banner">

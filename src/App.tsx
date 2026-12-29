@@ -14,9 +14,11 @@ import {
   ClipboardList,
   RotateCcw,
   FileText,
+  BookA,
 } from 'lucide-react';
 import { CHAPTERS, SUBJECTS, ALL_QUESTIONS_BY_ID, getChapterById } from './data/curriculum';
 import { BUILTIN_PAST_PAPERS } from './data/pastPapers';
+import type { GlossaryEntry } from './data/glossary';
 import type {
   ActiveView,
   FontSizeMode,
@@ -35,6 +37,8 @@ import { ToolsView } from './components/ToolsView';
 import { CheatsheetView } from './components/CheatsheetView';
 import { MockExamView } from './components/MockExamView';
 import { PastPapersView } from './components/PastPapersView';
+import { GlossaryView } from './components/GlossaryView';
+import { TermModal } from './components/TermModal';
 import { ConfirmDialog } from './components/ConfirmDialog';
 import { StudyGuideCard } from './components/StudyGuideCard';
 
@@ -79,6 +83,7 @@ export default function App() {
   );
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [resetModalOpen, setResetModalOpen] = useState(false);
+  const [activeTerm, setActiveTerm] = useState<GlossaryEntry | null>(null);
 
   const allPastPapers = useMemo(
     () => [...BUILTIN_PAST_PAPERS, ...customPapers],
@@ -437,6 +442,15 @@ export default function App() {
 
           <button
             type="button"
+            className={`top-pill-btn hide-mobile-bar ${activeView === 'glossary' ? 'active' : ''}`}
+            onClick={() => switchView(activeView === 'glossary' ? 'chapter' : 'glossary')}
+          >
+            <BookA size={17} />
+            <span>名词词典</span>
+          </button>
+
+          <button
+            type="button"
             className={`top-pill-btn hide-mobile-bar ${activeView === 'tools' ? 'active' : ''}`}
             onClick={() => switchView(activeView === 'tools' ? 'chapter' : 'tools')}
           >
@@ -547,6 +561,20 @@ export default function App() {
           <div className="sidebar-quick-actions">
             <button
               type="button"
+              className={`chapter-nav-btn ${activeView === 'glossary' ? 'active' : ''}`}
+              onClick={() => switchView('glossary')}
+            >
+              <span
+                className="chapter-num-pill"
+                style={{ background: 'var(--brand-soft)', color: 'var(--brand-primary)' }}
+              >
+                <BookA size={15} />
+              </span>
+              <span className="chapter-nav-text">大白话名词词典（42 词随时查）</span>
+            </button>
+
+            <button
+              type="button"
               className={`chapter-nav-btn ${activeView === 'past-papers' ? 'active' : ''}`}
               onClick={() => switchView('past-papers')}
             >
@@ -633,7 +661,9 @@ export default function App() {
 
         {/* 右侧学习主区域 */}
         <main className="main-content">
-          {activeView === 'past-papers' ? (
+          {activeView === 'glossary' ? (
+            <GlossaryView onBack={() => switchView('chapter')} />
+          ) : activeView === 'past-papers' ? (
             <PastPapersView
               papers={allPastPapers}
               bestRecords={paperBests}
@@ -693,9 +723,15 @@ export default function App() {
                     style={{ flexShrink: 0, marginTop: 3, color: 'var(--brand-primary)' }}
                   />
                   <span>
-                    学习节奏建议：先看绿色<strong>「说人话」</strong>和蓝色
-                    <strong>「举个例子」</strong>听明白，再重点背橙色
-                    <strong>「避坑口诀」</strong>，最后刷完本页 10 道随堂测验，点底部大按钮打卡！
+                    阅读小帮手：文中带<strong>青色虚线（?）</strong>的抽象专业名词，<strong>手一点就会在原处弹出大白话解释</strong>，不用担心看不懂！也可随时点左侧或顶栏打开
+                    <button
+                      type="button"
+                      className="inline-glossary-link"
+                      onClick={() => switchView('glossary')}
+                    >
+                      「大白话名词词典」
+                    </button>
+                    按词搜索。
                   </span>
                 </div>
               </section>
@@ -704,7 +740,11 @@ export default function App() {
               {currentChapter.lessons.length > 0 && (
                 <div className="lessons-stack">
                   {currentChapter.lessons.map((lesson) => (
-                    <LessonCard key={lesson.id} lesson={lesson} />
+                    <LessonCard
+                      key={lesson.id}
+                      lesson={lesson}
+                      onSelectTerm={setActiveTerm}
+                    />
                   ))}
                 </div>
               )}
@@ -714,6 +754,7 @@ export default function App() {
                 <ComparisonSection
                   tables={currentChapter.comparisonTables}
                   strategy={currentChapter.examStrategy}
+                  onSelectTerm={setActiveTerm}
                 />
               )}
 
@@ -806,6 +847,13 @@ export default function App() {
           )}
         </main>
       </div>
+
+      {/* 点词即查：大白话名词弹窗 */}
+      <TermModal
+        entry={activeTerm}
+        onClose={() => setActiveTerm(null)}
+        onOpenFullGlossary={() => switchView('glossary')}
+      />
 
       {/* 重置学习进度二次确认弹窗（防误点） */}
       <ConfirmDialog

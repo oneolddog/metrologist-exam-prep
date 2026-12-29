@@ -3153,3 +3153,189 @@ textarea:focus-visible {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* ==================== 大白话名词词典 & 文中点词即查 ==================== */
+.inline-term-btn {
+  display: inline;
+  padding: 0 2px;
+  margin: 0 1px;
+  border: none;
+  border-bottom: 2px dotted var(--brand-primary);
+  background: rgba(27, 94, 80, 0.07);
+  color: var(--brand-primary);
+  font-weight: 700;
+  font-size: inherit;
+  line-height: inherit;
+  border-radius: 4px 4px 0 0;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.inline-term-btn:hover {
+  background: rgba(27, 94, 80, 0.16);
+}
+
+.inline-term-q {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 0.95em;
+  height: 0.95em;
+  margin-left: 2px;
+  border-radius: 50%;
+  background: var(--brand-primary);
+  color: #ffffff;
+  font-size: 0.65em;
+  font-weight: 800;
+  vertical-align: super;
+}
+
+.inline-glossary-link {
+  border: none;
+  background: transparent;
+  color: var(--brand-primary);
+  font-weight: 800;
+  text-decoration: underline;
+  padding: 0 3px;
+}
+
+.term-modal-dialog {
+  max-width: 560px;
+  max-height: 88vh;
+  overflow-y: auto;
+}
+
+.term-modal-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.term-box {
+  border-radius: var(--radius-sm);
+  padding: 12px 15px;
+  border: 1.5px solid transparent;
+}
+
+.term-box p {
+  margin: 0;
+  font-size: 0.94rem;
+  line-height: 1.7;
+  color: var(--text-primary);
+}
+
+.term-box-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.86rem;
+  font-weight: 800;
+  margin-bottom: 5px;
+}
+
+.term-box.plain {
+  background: var(--brand-soft);
+  border-color: var(--brand-border);
+}
+.term-box.plain .term-box-head {
+  color: var(--brand-primary);
+}
+
+.term-box.example {
+  background: var(--info-soft);
+  border-color: var(--info-border);
+}
+.term-box.example .term-box-head {
+  color: var(--info-primary);
+}
+
+.term-box.rigorous {
+  background: var(--bg-canvas);
+  border-color: var(--border-strong);
+}
+.term-box.rigorous .term-box-head {
+  color: var(--text-primary);
+}
+
+.term-box.warn {
+  background: var(--warn-soft);
+  border-color: var(--warn-border);
+}
+.term-box.warn .term-box-head {
+  color: var(--warn-primary);
+}
+
+/* 名词词典检索页 */
+.glossary-search-box {
+  position: relative;
+  margin-top: 16px;
+  display: flex;
+  align-items: center;
+}
+
+.glossary-search-icon {
+  position: absolute;
+  left: 14px;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.glossary-search-input {
+  padding-left: 44px;
+  padding-right: 44px;
+}
+
+.glossary-clear-btn {
+  position: absolute;
+  right: 8px;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  border: none;
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.glossary-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-bottom: 32px;
+}
+
+.glossary-card {
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-soft);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+}
+
+.glossary-card-head {
+  background: #f6f2e8;
+  border-bottom: 1.5px solid var(--border-soft);
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.glossary-term-title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 900;
+  color: var(--brand-primary);
+}
+
+.glossary-card-body {
+  padding: 16px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}

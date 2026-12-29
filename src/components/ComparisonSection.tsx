@@ -1,12 +1,15 @@
 import { ShieldCheck, Scale } from 'lucide-react';
 import type { ComparisonTableData, ExamStrategyCard } from '../types';
+import type { GlossaryEntry } from '../data/glossary';
+import { RichTermText } from './RichTermText';
 
 interface ComparisonSectionProps {
   tables: ComparisonTableData[];
   strategy?: ExamStrategyCard;
+  onSelectTerm: (entry: GlossaryEntry) => void;
 }
 
-export function ComparisonSection({ tables, strategy }: ComparisonSectionProps) {
+export function ComparisonSection({ tables, strategy, onSelectTerm }: ComparisonSectionProps) {
   return (
     <div className="comparison-stack">
       {tables.map((table) => (
@@ -22,7 +25,9 @@ export function ComparisonSection({ tables, strategy }: ComparisonSectionProps) 
             <p className="comparison-sub">{table.subtitle}</p>
           </header>
 
-          <div className="comparison-metaphor">生活打比方：{table.metaphor}</div>
+          <div className="comparison-metaphor">
+            生活打比方：<RichTermText text={table.metaphor} onSelectTerm={onSelectTerm} />
+          </div>
 
           <div className="comparison-table-box">
             <div className="table-scroll-hint">← 手机端可左右滑动查看完整对比 →</div>
@@ -39,9 +44,17 @@ export function ComparisonSection({ tables, strategy }: ComparisonSectionProps) 
                   {table.rows.map((row, rIdx) => (
                     <tr key={rIdx}>
                       <td>{row.dimension}</td>
-                      <td>{row.left}</td>
-                      <td>{row.right}</td>
-                      {table.headers.length === 4 && <td>{row.extra ?? ''}</td>}
+                      <td>
+                        <RichTermText text={row.left} onSelectTerm={onSelectTerm} />
+                      </td>
+                      <td>
+                        <RichTermText text={row.right} onSelectTerm={onSelectTerm} />
+                      </td>
+                      {table.headers.length === 4 && (
+                        <td>
+                          <RichTermText text={row.extra ?? ''} onSelectTerm={onSelectTerm} />
+                        </td>
+                      )}
                     </tr>
                   ))}
                 </tbody>
@@ -92,7 +105,9 @@ export function ComparisonSection({ tables, strategy }: ComparisonSectionProps) 
                 {strategy.trapWords.map((tw, idx) => (
                   <div key={idx} className="trap-word-row">
                     <span className="trap-word-badge">{tw.word}</span>
-                    <span>{tw.tip}</span>
+                    <span>
+                      <RichTermText text={tw.tip} onSelectTerm={onSelectTerm} />
+                    </span>
                   </div>
                 ))}
               </div>

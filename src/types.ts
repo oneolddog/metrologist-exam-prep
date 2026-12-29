@@ -140,4 +140,11 @@ export interface MistakeRecord {
 
 export type FontSizeMode = 'normal' | 'large';
 
-export type ActiveView = 'chapter' | 'cheatsheet' | 'past-papers' | 'mock' | 'mistakes' | 'tools';
+export type ActiveView =
+  | 'chapter'
+  | 'glossary'
+  | 'cheatsheet'
+  | 'past-papers'
+  | 'mock'
+  | 'mistakes'
+  | 'tools';

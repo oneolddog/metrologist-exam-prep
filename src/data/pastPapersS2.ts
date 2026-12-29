@@ -284,7 +284,7 @@ export const SUBJECT2_PAST_PAPERS: PastPaperSet[] = [
         type: 'multiple',
         sourceTag: 'simulated',
         sourceLabel: '真题风格高仿题（按真题命题编写）',
-        stem: '以下最终测量结果的报告写法中，**不符合**有效数字对齐及不确定度报告规范的有？（选出全部写错的！）',
+        stem: '以下最终测量结果的报告写法中，不符合有效数字对齐及不确定度报告规范的有？（选出全部写错的！）',
         options: [
           { key: 'A', text: 'L = (50.0124 ± 0.02) mm，k = 2' },
           { key: 'B', text: 'L = (50.01 ± 0.0215) mm，k = 2' },
@@ -506,7 +506,7 @@ export const SUBJECT2_PAST_PAPERS: PastPaperSet[] = [
         type: 'multiple',
         sourceTag: 'simulated',
         sourceLabel: '真题风格高仿题（按真题命题编写）',
-        stem: '【案例排错】质量审核员抽查实验室现场时发现了以下 4 种行为，其中属于**违规操作**的有？（选出全部违规项！）',
+        stem: '【案例排错】质量审核员抽查实验室现场时发现了以下 4 种行为，其中属于违规操作的有？（选出全部违规项！）',
         options: [
           { key: 'A', text: '小李用铅笔记录检定原始数据，写错了拿橡皮擦掉重填' },
           { key: 'B', text: '小王嫌原始记录字写太潦草，下班重抄了一份并把原稿撕毁' },
@@ -563,7 +563,7 @@ export const SUBJECT2_PAST_PAPERS: PastPaperSet[] = [
         type: 'multiple',
         sourceTag: 'simulated',
         sourceLabel: '真题风格高仿题（按真题命题编写）',
-        stem: '某实验室评定一块量块长度的测量不确定度时，列出了以下分量来源，其中属于 **B 类评定** 的有？',
+        stem: '某实验室评定一块量块长度的测量不确定度时，列出了以下分量来源，其中属于 B 类评定 的有？',
         options: [
           { key: 'A', text: '上级计量院标准量块《检定/校准证书》给出的不确定度分量' },
           { key: 'B', text: '所使用比较仪的分辨力 0.0001 mm 引入的不确定度分量' },
@@ -582,7 +582,7 @@ export const SUBJECT2_PAST_PAPERS: PastPaperSet[] = [
         type: 'multiple',
         sourceTag: 'simulated',
         sourceLabel: '真题风格高仿题（按真题命题编写）',
-        stem: '【考场收官排雷】关于二级注册计量师实务考试中的常见“绝对错误表述”，以下哪些选项是**错误**的？（选出全部错误的！）',
+        stem: '【考场收官排雷】关于二级注册计量师实务考试中的常见“绝对错误表述”，以下哪些选项是错误的？（选出全部错误的！）',
         options: [
           { key: 'A', text: '检定不合格时应向送检单位出具《检定不合格证书》' },
           { key: 'B', text: '当 U ≤ (1/3) MPEV 时，符合性评定可直接比较 |示值误差| ≤ MPEV' },
@@ -591,7 +591,7 @@ export const SUBJECT2_PAST_PAPERS: PastPaperSet[] = [
         ],
         correctAnswers: ['A', 'C', 'D'],
         plainExplanation:
-          '逐项排雷（本题选**错误**的！）：A 错在应叫《检定结果通知书》；C 错在贝塞尔分母是 (n−1)；D 错在格拉布斯每次只能剔 1 个。只有 B（三分之一原则）是完全正确的，千万别选 B！',
+          '逐项排雷（本题选错误的！）：A 错在应叫《检定结果通知书》；C 错在贝塞尔分母是 (n−1)；D 错在格拉布斯每次只能剔 1 个。只有 B（三分之一原则）是完全正确的，千万别选 B！',
         pitfallTip: '多选题选“错误项”时，把正确的那一项拿笔划掉，剩下的再二次核对！',
         examPoint: '实务全科综合排雷',
       },

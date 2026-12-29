@@ -26,7 +26,7 @@ export const BLINDSPOT_PAST_PAPER: PastPaperSet = {
       ],
       correctAnswers: ['A'],
       plainExplanation:
-        '背牢数字组合：一级考 3 科才是 3 年滚动，咱们二级考 2 科是 **2 年滚动有效**！注册证有效期统一是 **5 年**（4 年是计量标准考核证，6 年是 CMA）。',
+        '背牢数字组合：一级考 3 科才是 3 年滚动，咱们二级考 2 科是 2 年滚动有效！注册证有效期统一是 5 年（4 年是计量标准考核证，6 年是 CMA）。',
       pitfallTip: '牢记“4、5、6”顺口溜：标考 4 年、注册 5 年、CMA 6 年！',
       examPoint: '注册计量师成绩与注册有效期',
     },
@@ -45,7 +45,7 @@ export const BLINDSPOT_PAST_PAPER: PastPaperSet = {
       ],
       correctAnswers: ['D'],
       plainExplanation:
-        'CMA 检验检测机构资质认定证书有效期为 **6 年**！千万别和《计量标准考核证书》（4 年）或注册计量师证（5 年）搞混！',
+        'CMA 检验检测机构资质认定证书有效期为 6 年！千万别和《计量标准考核证书》（4 年）或注册计量师证（5 年）搞混！',
       pitfallTip: '看到 CMA 证书有效期直接秒选 6 年！',
       examPoint: 'CMA 资质认定有效期',
     },
@@ -83,8 +83,8 @@ export const BLINDSPOT_PAST_PAPER: PastPaperSet = {
       ],
       correctAnswers: ['C'],
       plainExplanation:
-        '水银（汞）有毒且常温易挥发！绝不能用吸尘器吸（电机发热会把汞蒸气吹满屋子！），也不能冲下水道污染水源。正确动作是开窗通风、收集大颗粒、撒**硫磺粉**把残余汞变成不挥发的硫化汞固体再清理！',
-      pitfallTip: '看到“水银打碎”，条件反射找**硫磺粉**，同时把“吸尘器”立刻拉黑！',
+        '水银（汞）有毒且常温易挥发！绝不能用吸尘器吸（电机发热会把汞蒸气吹满屋子！），也不能冲下水道污染水源。正确动作是开窗通风、收集大颗粒、撒硫磺粉把残余汞变成不挥发的硫化汞固体再清理！',
+      pitfallTip: '看到“水银打碎”，条件反射找硫磺粉，同时把“吸尘器”立刻拉黑！',
       examPoint: '实验室汞泄漏应急处理',
     },
     {
@@ -112,7 +112,7 @@ export const BLINDSPOT_PAST_PAPER: PastPaperSet = {
       type: 'single',
       sourceTag: 'recall',
       sourceLabel: '经典真题回忆（高频原考点）',
-      stem: '关于压力计量实验室使用的高压氧气瓶，下列安全操作规定中**严禁**出现的是？',
+      stem: '关于压力计量实验室使用的高压氧气瓶，下列安全操作规定中严禁出现的是？',
       options: [
         { key: 'A', text: '将氧气瓶直立固定、远离热源避免阳光暴晒' },
         { key: 'B', text: '用完后在瓶内保留一定余压，不彻底放空' },
@@ -121,8 +121,8 @@ export const BLINDSPOT_PAST_PAPER: PastPaperSet = {
       ],
       correctAnswers: ['C'],
       plainExplanation:
-        '高压纯氧遇到任何油脂（机油、黄油、油污手套）都会发生剧烈氧化自燃甚至爆炸！所以氧气瓶阀门和压力表**绝对严禁沾油**！',
-      pitfallTip: '记住四个字：**氧气禁油**！考到气瓶安全 90% 考这一条！',
+        '高压纯氧遇到任何油脂（机油、黄油、油污手套）都会发生剧烈氧化自燃甚至爆炸！所以氧气瓶阀门和压力表绝对严禁沾油！',
+      pitfallTip: '记住四个字：氧气禁油！考到气瓶安全 90% 考这一条！',
       examPoint: '高压氧气瓶安全防护',
     },
     {
@@ -140,7 +140,7 @@ export const BLINDSPOT_PAST_PAPER: PastPaperSet = {
       ],
       correctAnswers: ['A'],
       plainExplanation:
-        'JJF 1033 建标两大硬数字：新建计量标准重复性试验一般连测 **10 次**；稳定性考核隔不少于 1 个月测一组，新建标一般至少测 **4 组**以上！',
+        'JJF 1033 建标两大硬数字：新建计量标准重复性试验一般连测 10 次；稳定性考核隔不少于 1 个月测一组，新建标一般至少测 4 组以上！',
       pitfallTip: '记口诀：建标重复测十次，稳定隔月至少四！',
       examPoint: '建标重复性与稳定性要求',
     },
@@ -159,7 +159,7 @@ export const BLINDSPOT_PAST_PAPER: PastPaperSet = {
       ],
       correctAnswers: ['A'],
       plainExplanation:
-        '套 En 公式：分子 |100.05 − 100.02| = 0.03；分母是**方和根** √(0.04² + 0.03²) = 0.05（勾三股四弦五！）。所以 En = 0.03 ÷ 0.05 = **0.60 ≤ 1**，验证通过！',
+        '套 En 公式：分子 |100.05 − 100.02| = 0.03；分母是方和根 √(0.04² + 0.03²) = 0.05（勾三股四弦五！）。所以 En = 0.03 ÷ 0.05 = 0.60 ≤ 1，验证通过！',
       pitfallTip: '坑在 B：错把分母算成直接相加 0.04 + 0.03 = 0.07（0.03÷0.07=0.43）！分母必须是方和根！',
       examPoint: 'En 值测量不确定度验证',
     },
@@ -178,7 +178,7 @@ export const BLINDSPOT_PAST_PAPER: PastPaperSet = {
       ],
       correctAnswers: ['C'],
       plainExplanation:
-        '直接套秒算公式 **u = 0.29 × d**（推导：半宽 d/2 = 0.05，按均匀分布除 √3 → 0.05 ÷ 1.732 = 0.0289 ≈ 0.029 g）！',
+        '直接套秒算公式 u = 0.29 × d（推导：半宽 d/2 = 0.05，按均匀分布除 √3 → 0.05 ÷ 1.732 = 0.0289 ≈ 0.029 g）！',
       pitfallTip: '坑在 B（0.058 g）：那是忘了先取半宽 d/2，直接拿 0.1 ÷ √3 算出来的常见错项！',
       examPoint: '数字式仪表分辨力 B 类不确定度（0.29d）',
     },
@@ -197,7 +197,7 @@ export const BLINDSPOT_PAST_PAPER: PastPaperSet = {
       ],
       correctAnswers: ['B'],
       plainExplanation:
-        'JJF 1059.1 经典防重算规则：重复性测量里已经包含了仪器分辨力跳动的影响，所以 u_重复性 和 u_分辨力 **二选一、只取大者**！0.0045 > 0.0029，只留 0.0045 mm！',
+        'JJF 1059.1 经典防重算规则：重复性测量里已经包含了仪器分辨力跳动的影响，所以 u_重复性 和 u_分辨力 二选一、只取大者！0.0045 > 0.0029，只留 0.0045 mm！',
       pitfallTip: '口诀：重复分辨不重算，比完大小只取大！',
       examPoint: '重复性与分辨力不重复计算原则',
     },
@@ -216,7 +216,7 @@ export const BLINDSPOT_PAST_PAPER: PastPaperSet = {
       ],
       correctAnswers: ['A', 'B', 'C'],
       plainExplanation:
-        '记住“放管服”改革后的准确现状：制造/修理许可证取消了（A 对），但列入目录新产品的**型式批准（CPA）**依然保留（B、C 对），D 显然错了！',
+        '记住“放管服”改革后的准确现状：制造/修理许可证取消了（A 对），但列入目录新产品的型式批准（CPA）依然保留（B、C 对），D 显然错了！',
       pitfallTip: '分清“取消了制造修理许可”但“保留了型式批准（CPA）”！',
       examPoint: '型式批准（CPA）制度',
     },
@@ -235,7 +235,7 @@ export const BLINDSPOT_PAST_PAPER: PastPaperSet = {
       ],
       correctAnswers: ['A', 'B', 'C'],
       plainExplanation:
-        '外照射辐射防护六字真经：**时间、距离、屏蔽**！普通医用口罩挡不住 X 射线，纯属凑数坑！',
+        '外照射辐射防护六字真经：时间、距离、屏蔽！普通医用口罩挡不住 X 射线，纯属凑数坑！',
       pitfallTip: '记六个字：时间、距离、屏蔽，每年考到直接送 2 分！',
       examPoint: '辐射安全防护三原则',
     },
