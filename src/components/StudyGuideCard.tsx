@@ -26,19 +26,19 @@ export function StudyGuideCard({
   let coachTip = '';
   if (masteredCount < totalChapters) {
     coachTip = `当前已完成 ${masteredCount}/${totalChapters} 章基础课。每天稳扎稳打看 1 章大白话 + 做完本页 10 道随堂题并打卡，7 天就能把全书骨架全打通！`;
-  } else if (passedPapersCount < Math.min(3, totalPapers)) {
-    coachTip = `7 章基础课已经全部打卡啦！下一步去「历年真题」把 5 套卷（尤其是第 5 套高频盲区卷）用模考模式刷到 60% 及格以上，上岸基本十拿九稳！`;
+  } else if (passedPapersCount < Math.min(4, totalPapers)) {
+    coachTip = `7 章基础课已经全部打卡啦！下一步去「历年真题」把 6 套卷（特别是第 5 套盲区卷和第 6 套终极补完卷）用模考模式刷到 60% 及格以上，上岸基本十拿九稳！`;
   } else if (mistakeCount > 0) {
-    coachTip = `基础和真题都过关啦！现在只剩最后一步：去「错题本」把剩余的 ${mistakeCount} 道错题逐个弄懂移出，再考一套 40 题全真耐力卷过 72 分，稳稳上岸！`;
+    coachTip = `基础和真题都过关啦！现在只剩最后一步：去「错题本」把剩余的 ${mistakeCount} 道错题逐个弄懂移出，再考一套 40 题全真耐力卷过 60 分（二级满分 100 分/60 分及格），稳稳上岸！`;
   } else {
-    coachTip = `🎉 章节打卡、真题模考、错题清零全部达标！考前每天翻 10 分钟「考前速记」保手感，进考场稳拿 72 分以上！`;
+    coachTip = `🎉 章节打卡、真题模考、错题清零全部达标！考前每天翻 10 分钟「考前速记」保手感，进考场两科稳过 60 分上岸！`;
   }
 
   return (
     <section className="study-guide-card no-print" aria-label="我的上岸通关看板与3步备考用法">
       <header className="study-guide-head">
         <Trophy size={21} style={{ color: 'var(--brand-primary)' }} />
-        <h2>我的「稳过 72 分上岸」通关看板</h2>
+        <h2>我的「稳过 60 分上岸」通关看板（二级两科均 100 分制）</h2>
       </header>
 
       <div className="readiness-grid">
@@ -73,7 +73,7 @@ export function StudyGuideCard({
       <div className="readiness-quick-links">
         <button type="button" className="secondary-btn backup-sm-btn" onClick={onGoPastPapers}>
           <FileText size={16} />
-          <span>刷 5 套真题/盲区卷</span>
+          <span>刷 6 套真题/补漏卷</span>
         </button>
         <button type="button" className="secondary-btn backup-sm-btn" onClick={onGoCheatsheet}>
           <Flame size={16} />
@@ -108,15 +108,15 @@ export function StudyGuideCard({
           </span>
         </li>
         <li>
-          <strong>第 11～22 天：分科刷「历年真题」5 套卷（尤其第 5 套盲区卷）</strong>
+          <strong>第 11～22 天：分科刷「历年真题」6 套卷（含盲区卷与终极补完卷）</strong>
           <span>
-            先用「背题/练习模式」把安全防护、注册制度、建标 En 验证、0.29d 这些高频考点摸透，再用「模考模式」测试过 60% 及格线。
+            先用「背题/练习模式」把安全防护、注册制度、建标 En 验证、标准物质、比对审核与 0.29d 摸透，再用「模考模式」测试过 60% 及格线。
           </span>
         </li>
         <li>
           <strong>考前 1 周：主攻「考前速记」+ 清空「错题本」+ 考 40 题全真卷</strong>
           <span>
-            进考场牢记多选题保分铁律：错选 1 个整题 0 分，少选全对每项 0.5 分——拿不准的选项狠心扔掉，稳拿 72 分以上轻松上岸！
+            进考场牢记多选题保分铁律：错选 1 个整题 0 分，少选全对每项 0.5 分——拿不准的选项狠心扔掉，两科稳拿 60 分以上轻松上岸！
           </span>
         </li>
       </ol>

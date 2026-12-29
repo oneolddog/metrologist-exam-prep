@@ -570,7 +570,7 @@ export default function App() {
               >
                 <BookA size={15} />
               </span>
-              <span className="chapter-nav-text">大白话名词词典（42 词随时查）</span>
+              <span className="chapter-nav-text">大白话名词词典（55 词随时查）</span>
             </button>
 
             <button

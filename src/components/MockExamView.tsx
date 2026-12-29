@@ -39,7 +39,7 @@ const SCALE_CONFIG: Record<
     durationMin: 25,
   },
   full40: {
-    label: '全真 40 题耐力卷（50 分钟 · 折合 120 分）',
+    label: '全真 40 题耐力卷（50 分钟 · 折合 100 分 / 60 分及格）',
     singles: 25,
     multis: 15,
     durationMin: 50,
@@ -246,15 +246,13 @@ export function MockExamView({
     });
 
     const percent100 = totalMax > 0 ? Math.round((earned / totalMax) * 100) : 0;
-    const scaled120 = totalMax > 0 ? Math.round((earned / totalMax) * 120) : 0;
-    const passed = scaled120 >= 72;
+    const passed = percent100 >= 60;
     const chapterStats = Object.values(perChapter).filter((c) => c.questionCount > 0);
 
     return {
       earned,
       totalMax,
       percent100,
-      scaled120,
       passed,
       fullCorrectCount,
       partialCount,
@@ -300,7 +298,7 @@ export function MockExamView({
       <section className="chapter-hero">
         <div className="chapter-meta-row">
           <span className="subject-badge">
-            从全站 145 道题库随机抽题 · 覆盖全部 7 章与高频盲区
+            从全站 160 道题库随机抽题 · 覆盖官方全大纲与高频盲区
           </span>
           {!submitted && (
             <div className="mock-timer-pill" aria-label="剩余时间">
@@ -324,7 +322,7 @@ export function MockExamView({
           二级注册计量师 · {scale === 'quick20' ? '日常随机测验（20 题）' : '全真耐力模拟考（40 题）'}
         </h1>
         <p className="chapter-tagline">
-          贴合官方 120 分制（<strong>72 分及格线</strong>）：单选 1 分/题，多选 2 分/题（
+          贴合二级注册计量师官方 100 分制（<strong>60 分及格线</strong>）：单选 1 分/题，多选 2 分/题（
           <strong>少选且全对每项 0.5 分，错选/多选 0 分</strong>）。
         </p>
 
@@ -348,7 +346,7 @@ export function MockExamView({
             onClick={() => startWithScale('full40')}
           >
             <ShieldCheck size={17} />
-            <span>全真 40 题耐力卷（25单+15多 · 折合120分/72分过）</span>
+            <span>全真 40 题耐力卷（25单+15多 · 折合100分/60分过）</span>
           </button>
         </div>
 
@@ -384,14 +382,14 @@ export function MockExamView({
                 <Trophy size={18} />
                 <span>
                   {report.passed
-                    ? `恭喜达到官方 72 分及格线（折合 ${report.scaled120}/120 分）！`
-                    : `折合 ${report.scaled120}/120 分，离 72 分及格线还差 ${72 - report.scaled120} 分，补完下方低分章节就能稳过！`}
+                    ? `恭喜达到二级官方 60 分及格线（折合 ${report.percent100}/100 分）！`
+                    : `折合 ${report.percent100}/100 分，离 60 分及格线还差 ${60 - report.percent100} 分，补完下方红条章节就能稳过！`}
                 </span>
               </div>
               <div className="mock-score-big">
-                折合 <span>{report.scaled120}</span> / 120 分
+                折合 <span>{report.percent100}</span> / 100 分
                 <small>
-                  （卷面实得 {formatScore(report.earned)}/{report.totalMax} 分 · {report.percent100}%）
+                  （卷面实得 {formatScore(report.earned)}/{report.totalMax} 分）
                 </small>
               </div>
               <div className="mock-score-breakdown">
@@ -426,12 +424,12 @@ export function MockExamView({
             </div>
           </div>
 
-          {/* 120分制 · 72分及格线可视化条 */}
+          {/* 100分制 · 60分及格线可视化条 */}
           <div className="passline-visual-box">
             <div className="passline-labels">
               <span>0 分</span>
-              <span className="passline-target-tag">官方及格线：72 分（60%）</span>
-              <span>满分 120 分</span>
+              <span className="passline-target-tag">二级官方及格线：60 分（60%）</span>
+              <span>满分 100 分</span>
             </div>
             <div className="passline-track">
               <div
@@ -661,11 +659,11 @@ export function MockExamView({
                 已完成 {answeredCount} / {questions.length} 题
                 {answeredCount < questions.length
                   ? `（还有 ${questions.length - answeredCount} 题未选，也可以现在提前交卷看解析）`
-                  : '，全部答完啦！点下面大按钮交卷折算 120 分制成绩！'}
+                  : '，全部答完啦！点下面大按钮交卷折算 100 分制成绩！'}
               </p>
               <button type="button" className="master-big-btn" onClick={handleSubmitExam}>
                 <Trophy size={23} />
-                <span>交卷判分（对比 72 分及格线与各章正确率）</span>
+                <span>交卷判分（对比 60 分及格线与各章正确率）</span>
               </button>
             </footer>
           )}
