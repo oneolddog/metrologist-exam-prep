@@ -71,8 +71,8 @@ function generateBalancedMockPaper(scale: ExamScale): QuizQuestion[] {
   const pickedMultis: QuizQuestion[] = [];
   const usedIds = new Set<string>();
 
-  // 确保 7 个章节均有覆盖
-  for (const ch of CHAPTERS) {
+  // 确保均衡覆盖 10 个章节，同时严格控制总题量（20题=12单+8多，40题=25单+15多）
+  for (const ch of shuffleArray(CHAPTERS)) {
     const chSingles = shuffleArray(
       allPool.filter((q) => q.chapterId === ch.id && q.type === 'single')
     );
@@ -80,13 +80,13 @@ function generateBalancedMockPaper(scale: ExamScale): QuizQuestion[] {
       allPool.filter((q) => q.chapterId === ch.id && q.type === 'multiple')
     );
     const takeSingle = scale === 'full40' ? 2 : 1;
-    const takeMulti = scale === 'full40' ? 2 : 1;
+    const takeMulti = 1;
 
-    for (let i = 0; i < takeSingle && i < chSingles.length; i++) {
+    for (let i = 0; i < takeSingle && i < chSingles.length && pickedSingles.length < cfg.singles; i++) {
       pickedSingles.push(chSingles[i]);
       usedIds.add(chSingles[i].id);
     }
-    for (let i = 0; i < takeMulti && i < chMultis.length; i++) {
+    for (let i = 0; i < takeMulti && i < chMultis.length && pickedMultis.length < cfg.multis; i++) {
       pickedMultis.push(chMultis[i]);
       usedIds.add(chMultis[i].id);
     }
@@ -298,7 +298,7 @@ export function MockExamView({
       <section className="chapter-hero">
         <div className="chapter-meta-row">
           <span className="subject-badge">
-            从全站 160 道题库随机抽题 · 覆盖官方全大纲与高频盲区
+            从全站 190 道题库随机抽题 · 覆盖 10 章官方大纲与高频盲区
           </span>
           {!submitted && (
             <div className="mock-timer-pill" aria-label="剩余时间">

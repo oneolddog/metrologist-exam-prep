@@ -3339,3 +3339,185 @@ textarea:focus-visible {
   flex-direction: column;
   gap: 10px;
 }
+
+
+/* ==================== 主页顶部：考试时间与科目全景须知卡 ==================== */
+.exam-overview-card {
+  background: var(--bg-surface);
+  border: 2px solid var(--brand-border);
+  border-radius: var(--radius-lg);
+  margin-bottom: 22px;
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+}
+
+.exam-overview-header {
+  background: var(--brand-soft);
+  padding: 15px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.exam-overview-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+}
+
+.exam-overview-icon {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--brand-primary);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.exam-overview-title {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 900;
+  color: var(--brand-primary);
+  line-height: 1.35;
+}
+
+.exam-overview-sub {
+  margin: 3px 0 0;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.exam-overview-toggle {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1.5px solid var(--brand-border);
+  background: var(--bg-surface);
+  color: var(--brand-primary);
+  padding: 7px 14px;
+  min-height: 40px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+.exam-overview-toggle:hover {
+  background: var(--brand-primary);
+  color: #ffffff;
+}
+
+.exam-overview-body {
+  padding: 18px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.exam-subjects-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  gap: 14px;
+}
+
+.exam-subject-box {
+  background: var(--bg-canvas);
+  border: 1.5px solid var(--border-soft);
+  border-radius: var(--radius-md);
+  padding: 15px 17px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.exam-subject-box.s1 {
+  border-top: 4px solid var(--brand-primary);
+}
+
+.exam-subject-box.s2 {
+  border-top: 4px solid var(--info-primary);
+}
+
+.exam-time-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  padding: 3px 11px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.exam-subject-box h3 {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 900;
+  color: var(--text-primary);
+}
+
+.exam-subject-desc {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  line-height: 1.68;
+}
+
+.exam-subject-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border-strong);
+  font-size: 0.83rem;
+  font-weight: 700;
+  color: var(--brand-primary);
+}
+
+.exam-subject-box.s2 .exam-subject-meta {
+  color: var(--info-primary);
+}
+
+.exam-rules-strip {
+  background: #f8f5ec;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  padding: 12px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.exam-rule-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.86rem;
+  color: var(--text-primary);
+  line-height: 1.6;
+}
+
+@media (max-width: 640px) {
+  .exam-overview-header,
+  .exam-overview-body {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .exam-overview-toggle {
+    width: 100%;
+    justify-content: center;
+  }
+}

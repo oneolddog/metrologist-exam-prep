@@ -168,7 +168,7 @@ export function parseCustomPastPaperJson(
     validQuestions.push({
       id: `${paperId}-q${i + 1}`,
       chapterId:
-        typeof rawQ.chapterId === 'string' && /^ch[1-7]$/.test(rawQ.chapterId)
+        typeof rawQ.chapterId === 'string' && /^ch([1-9]|10)$/.test(rawQ.chapterId)
           ? rawQ.chapterId
           : subjectId === 'subject1'
             ? 'ch1'

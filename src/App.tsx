@@ -41,6 +41,7 @@ import { GlossaryView } from './components/GlossaryView';
 import { TermModal } from './components/TermModal';
 import { ConfirmDialog } from './components/ConfirmDialog';
 import { StudyGuideCard } from './components/StudyGuideCard';
+import { ExamOverviewBanner } from './components/ExamOverviewBanner';
 
 const STORAGE_KEYS = {
   mastered: 'metrologist_mastered_chapters_v1',
@@ -570,7 +571,7 @@ export default function App() {
               >
                 <BookA size={15} />
               </span>
-              <span className="chapter-nav-text">大白话名词词典（55 词随时查）</span>
+              <span className="chapter-nav-text">大白话名词词典（61 词随时查）</span>
             </button>
 
             <button
@@ -703,6 +704,9 @@ export default function App() {
             <ToolsView onBack={() => switchView('chapter')} />
           ) : (
             <div className="content-container">
+              {/* 主页顶部：二级注册计量师考试时间、科目与题型须知卡 */}
+              <ExamOverviewBanner />
+
               {/* 章节头 */}
               <section className="chapter-hero">
                 <div className="chapter-meta-row">

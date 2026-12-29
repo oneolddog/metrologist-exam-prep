@@ -25,9 +25,9 @@ export function StudyGuideCard({
 }: StudyGuideCardProps) {
   let coachTip = '';
   if (masteredCount < totalChapters) {
-    coachTip = `当前已完成 ${masteredCount}/${totalChapters} 章基础课。每天稳扎稳打看 1 章大白话 + 做完本页 10 道随堂题并打卡，7 天就能把全书骨架全打通！`;
+    coachTip = `当前已完成 ${masteredCount}/${totalChapters} 章基础课。每天稳扎稳打看 1 章大白话 + 做完本页 10 道随堂题并打卡，10 天就能把全书 10 大模块彻底打通！`;
   } else if (passedPapersCount < Math.min(4, totalPapers)) {
-    coachTip = `7 章基础课已经全部打卡啦！下一步去「历年真题」把 6 套卷（特别是第 5 套盲区卷和第 6 套终极补完卷）用模考模式刷到 60% 及格以上，上岸基本十拿九稳！`;
+    coachTip = `全部 ${totalChapters} 章基础课已经打卡啦！下一步去「历年真题」把 6 套卷用模考模式刷到 60% 及格以上，上岸基本十拿九稳！`;
   } else if (mistakeCount > 0) {
     coachTip = `基础和真题都过关啦！现在只剩最后一步：去「错题本」把剩余的 ${mistakeCount} 道错题逐个弄懂移出，再考一套 40 题全真耐力卷过 60 分（二级满分 100 分/60 分及格），稳稳上岸！`;
   } else {
