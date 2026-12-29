@@ -24,6 +24,12 @@ export interface KeyPointItem {
   tone?: 'neutral' | 'good' | 'warn';
 }
 
+export interface LessonMiniTable {
+  title: string;
+  headers: string[];
+  rows: string[][];
+}
+
 export interface LessonCardData {
   id: string;
   number: string;
@@ -34,6 +40,7 @@ export interface LessonCardData {
   pitfalls: string[];
   mnemonic: string;
   keyPoints?: KeyPointItem[];
+  miniTable?: LessonMiniTable;
   workedExample?: WorkedExample;
 }
 
@@ -106,4 +113,4 @@ export interface MistakeRecord {
 
 export type FontSizeMode = 'normal' | 'large';
 
-export type ActiveView = 'chapter' | 'mistakes' | 'tools';
+export type ActiveView = 'chapter' | 'cheatsheet' | 'mock' | 'mistakes' | 'tools';

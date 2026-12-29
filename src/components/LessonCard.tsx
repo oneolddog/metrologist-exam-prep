@@ -1,4 +1,4 @@
-import { MessageCircle, Lightbulb, AlertTriangle, Calculator } from 'lucide-react';
+import { MessageCircle, Lightbulb, AlertTriangle, Calculator, Table2 } from 'lucide-react';
 import type { LessonCardData } from '../types';
 
 interface LessonCardProps {
@@ -48,6 +48,39 @@ export function LessonCard({ lesson }: LessonCardProps) {
               </div>
             ))}
           </div>
+        )}
+
+        {/* 可选：内嵌直白对照表（如强检目录清单、错误单位写法对照表、三种误差对比等） */}
+        {lesson.miniTable && (
+          <section className="mini-table-box">
+            <h3 className="mini-table-title">
+              <Table2 size={19} />
+              <span>{lesson.miniTable.title}</span>
+            </h3>
+            <div className="table-scroll-hint">← 手机端可左右滑动查看完整表格 →</div>
+            <div className="simple-table-wrap">
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    {lesson.miniTable.headers.map((header, idx) => (
+                      <th key={idx}>{header}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {lesson.miniTable.rows.map((row, rIdx) => (
+                    <tr key={rIdx}>
+                      {row.map((cell, cIdx) => (
+                        <td key={cIdx} style={cIdx === 0 ? { fontWeight: 800 } : undefined}>
+                          {cell}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
         )}
 
         {/* 可选：傻瓜手算例题 */}

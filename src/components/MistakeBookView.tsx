@@ -1,26 +1,55 @@
-import { useState } from 'react';
-import { ArrowLeft, BookOpen, CheckCircle2, Trash2, Sparkles } from 'lucide-react';
+import { useState, useRef } from 'react';
+import {
+  ArrowLeft,
+  BookOpen,
+  CheckCircle2,
+  Trash2,
+  Sparkles,
+  Download,
+  Upload,
+  RotateCcw,
+} from 'lucide-react';
 import type { MistakeRecord } from '../types';
 import { ALL_QUESTIONS_BY_ID } from '../data/curriculum';
+import { ConfirmDialog } from './ConfirmDialog';
 
 interface MistakeBookViewProps {
   mistakes: MistakeRecord[];
+  masteredCount: number;
   onRemoveMistake: (questionId: string) => void;
   onClearAll: () => void;
+  onExportBackup: () => void;
+  onImportBackup: (file: File) => Promise<{ ok: boolean; message: string }>;
+  onRequestResetProgress: () => void;
   onJumpToChapter: (chapterId: string) => void;
   onBack: () => void;
 }
 
 export function MistakeBookView({
   mistakes,
+  masteredCount,
   onRemoveMistake,
   onClearAll,
+  onExportBackup,
+  onImportBackup,
+  onRequestResetProgress,
   onJumpToChapter,
   onBack,
 }: MistakeBookViewProps) {
   const [revealedIds, setRevealedIds] = useState<Record<string, boolean>>({});
+  const [confirmClearOpen, setConfirmClearOpen] = useState(false);
+  const [backupNotice, setBackupNotice] = useState<{ ok: boolean; message: string } | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const sortedMistakes = [...mistakes].sort((a, b) => b.lastWrongAt - a.lastWrongAt);
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const res = await onImportBackup(file);
+    setBackupNotice(res);
+    e.target.value = '';
+  };
 
   return (
     <div className="content-container">
@@ -35,7 +64,7 @@ export function MistakeBookView({
             type="button"
             className="secondary-btn"
             style={{ color: 'var(--danger-primary)', borderColor: 'var(--danger-border)' }}
-            onClick={onClearAll}
+            onClick={() => setConfirmClearOpen(true)}
           >
             <Trash2 size={17} />
             <span>清空全部错题</span>
@@ -62,6 +91,62 @@ export function MistakeBookView({
         </p>
       </section>
 
+      {/* 数据备份与重置小工具栏（防换手机丢失 + 考前二刷重置） */}
+      <section className="backup-panel" aria-label="学习数据备份与重置">
+        <div className="backup-panel-text">
+          <strong>学习记录管理（当前已打卡 {masteredCount} 章 · 错题 {sortedMistakes.length} 道）</strong>
+          <span>换手机或清浏览器前，可先点“导出备份”保存文件；考前想从头二刷，可点右侧重置。</span>
+        </div>
+
+        <div className="backup-panel-actions">
+          <button
+            type="button"
+            className="secondary-btn backup-sm-btn"
+            onClick={() => {
+              onExportBackup();
+              setBackupNotice({
+                ok: true,
+                message: '已导出学习进度备份文件（.json），换手机后点“导入恢复”就能找回全部进度和错题！',
+              });
+            }}
+          >
+            <Download size={16} />
+            <span>导出备份</span>
+          </button>
+
+          <button
+            type="button"
+            className="secondary-btn backup-sm-btn"
+            onClick={() => fileInputRef.current?.click()}
+          >
+            <Upload size={16} />
+            <span>导入恢复</span>
+          </button>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".json,application/json"
+            style={{ display: 'none' }}
+            onChange={handleFileChange}
+          />
+
+          <button
+            type="button"
+            className="secondary-btn backup-sm-btn reset-subtle-btn"
+            onClick={onRequestResetProgress}
+          >
+            <RotateCcw size={16} />
+            <span>重置学习进度</span>
+          </button>
+        </div>
+
+        {backupNotice && (
+          <div className={`backup-notice ${backupNotice.ok ? 'ok' : 'err'}`}>
+            {backupNotice.message}
+          </div>
+        )}
+      </section>
+
       {sortedMistakes.length === 0 ? (
         <div className="empty-state-card">
           <div className="empty-state-icon">
@@ -69,7 +154,7 @@ export function MistakeBookView({
           </div>
           <h2 style={{ margin: '0 0 8px', fontSize: '1.25rem' }}>太棒了！错题本目前干干净净</h2>
           <p style={{ margin: '0 0 20px', color: 'var(--text-secondary)' }}>
-            去各章做一做「随堂测验」，遇到做错的题目系统会自动帮您收集到这里。
+            去各章做一做「随堂测验」或考一套「模拟测验」，遇到做错或漏选的题目会自动帮您收集到这里。
           </p>
           <button type="button" className="primary-btn" onClick={onBack}>
             回去继续看课做题
@@ -172,6 +257,18 @@ export function MistakeBookView({
           })}
         </div>
       )}
+
+      <ConfirmDialog
+        open={confirmClearOpen}
+        title="确认清空全部错题？"
+        description={`错题本里目前有 ${sortedMistakes.length} 道题。清空后将无法恢复（但您已打卡的章节进度会保留）。确定要全部清空吗？`}
+        confirmLabel="确认清空错题本"
+        onConfirm={() => {
+          onClearAll();
+          setConfirmClearOpen(false);
+        }}
+        onCancel={() => setConfirmClearOpen(false)}
+      />
     </div>
   );
 }

@@ -25,6 +25,7 @@ export function ComparisonSection({ tables, strategy }: ComparisonSectionProps) 
           <div className="comparison-metaphor">生活打比方：{table.metaphor}</div>
 
           <div className="comparison-table-box">
+            <div className="table-scroll-hint">← 手机端可左右滑动查看完整对比 →</div>
             <div className="simple-table-wrap">
               <table className="cmp-table">
                 <thead>

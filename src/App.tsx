@@ -10,8 +10,11 @@ import {
   BookMarked,
   Wrench,
   Sparkles,
+  Flame,
+  ClipboardList,
+  RotateCcw,
 } from 'lucide-react';
-import { CHAPTERS, SUBJECTS, getChapterById } from './data/curriculum';
+import { CHAPTERS, SUBJECTS, ALL_QUESTIONS_BY_ID, getChapterById } from './data/curriculum';
 import type { ActiveView, FontSizeMode, MistakeRecord, QuizQuestion } from './types';
 import { LessonCard } from './components/LessonCard';
 import { ComparisonSection } from './components/ComparisonSection';
@@ -20,6 +23,10 @@ import { StatsCalculator } from './components/StatsCalculator';
 import { ChapterQuiz } from './components/ChapterQuiz';
 import { MistakeBookView } from './components/MistakeBookView';
 import { ToolsView } from './components/ToolsView';
+import { CheatsheetView } from './components/CheatsheetView';
+import { MockExamView } from './components/MockExamView';
+import { ConfirmDialog } from './components/ConfirmDialog';
+import { StudyGuideCard } from './components/StudyGuideCard';
 
 const STORAGE_KEYS = {
   mastered: 'metrologist_mastered_chapters_v1',
@@ -53,8 +60,9 @@ export default function App() {
     readStorage<FontSizeMode>(STORAGE_KEYS.fontSize, 'normal')
   );
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [resetModalOpen, setResetModalOpen] = useState(false);
 
-  // Sync font size attribute to <html>
+  // Sync font size attribute to <html> so every view scales consistently
   useEffect(() => {
     document.documentElement.setAttribute('data-font-size', fontSize);
     try {
@@ -95,6 +103,12 @@ export default function App() {
 
   const isCurrentMastered = masteredIds.includes(currentChapter.id);
   const progressPercent = Math.round((masteredIds.length / CHAPTERS.length) * 100);
+
+  const switchView = (view: ActiveView) => {
+    setActiveView(view);
+    setDrawerOpen(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   const selectChapter = (chapterId: string) => {
     setActiveChapterId(chapterId);
@@ -137,6 +151,36 @@ export default function App() {
     });
   }, []);
 
+  const handleBulkAddMistakes = useCallback(
+    (items: { question: QuizQuestion; wrongSelected: string[] }[]) => {
+      setMistakes((prev) => {
+        const next = [...prev];
+        const now = Date.now();
+        for (const { question, wrongSelected } of items) {
+          const idx = next.findIndex((m) => m.questionId === question.id);
+          if (idx >= 0) {
+            next[idx] = {
+              ...next[idx],
+              wrongAnswers: wrongSelected,
+              wrongCount: next[idx].wrongCount + 1,
+              lastWrongAt: now,
+            };
+          } else {
+            next.push({
+              questionId: question.id,
+              chapterId: question.chapterId,
+              wrongAnswers: wrongSelected,
+              wrongCount: 1,
+              lastWrongAt: now,
+            });
+          }
+        }
+        return next;
+      });
+    },
+    []
+  );
+
   const handleRemoveMistake = (questionId: string) => {
     setMistakes((prev) => prev.filter((m) => m.questionId !== questionId));
   };
@@ -145,10 +189,94 @@ export default function App() {
     setMistakes([]);
   };
 
+  const handleResetAllProgress = () => {
+    setMasteredIds([]);
+    setMistakes([]);
+    setActiveChapterId('ch1');
+    setResetModalOpen(false);
+    setDrawerOpen(false);
+    setActiveView('chapter');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleExportBackup = () => {
+    const payload = {
+      app: 'metrologist-exam-prep',
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      masteredIds,
+      mistakes,
+      fontSize,
+      activeChapterId,
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const dateTag = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+    a.href = url;
+    a.download = `二级注册计量师_备考进度备份_${dateTag}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
+  const handleImportBackup = async (file: File): Promise<{ ok: boolean; message: string }> => {
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text) as {
+        app?: string;
+        masteredIds?: unknown;
+        mistakes?: unknown;
+        fontSize?: unknown;
+        activeChapterId?: unknown;
+      };
+      if (!parsed || parsed.app !== 'metrologist-exam-prep') {
+        return {
+          ok: false,
+          message: '这个文件不是本应用导出的备份文件，请选择之前导出的 .json 备份文件。',
+        };
+      }
+
+      const validChapterSet = new Set(CHAPTERS.map((c) => c.id));
+      const nextMastered = Array.isArray(parsed.masteredIds)
+        ? parsed.masteredIds.filter((id): id is string => typeof id === 'string' && validChapterSet.has(id))
+        : [];
+      const nextMistakes = Array.isArray(parsed.mistakes)
+        ? parsed.mistakes.filter(
+            (m): m is MistakeRecord =>
+              Boolean(m) &&
+              typeof m === 'object' &&
+              typeof (m as MistakeRecord).questionId === 'string' &&
+              Boolean(ALL_QUESTIONS_BY_ID[(m as MistakeRecord).questionId])
+          )
+        : [];
+
+      setMasteredIds(nextMastered);
+      setMistakes(nextMistakes);
+      if (parsed.fontSize === 'normal' || parsed.fontSize === 'large') {
+        setFontSize(parsed.fontSize);
+      }
+      if (typeof parsed.activeChapterId === 'string' && validChapterSet.has(parsed.activeChapterId)) {
+        setActiveChapterId(parsed.activeChapterId);
+      }
+
+      return {
+        ok: true,
+        message: `恢复成功！已找回 ${nextMastered.length} 章学习进度和 ${nextMistakes.length} 道错题。`,
+      };
+    } catch {
+      return {
+        ok: false,
+        message: '备份文件读取失败或格式已损坏，请确认选择的是正确的 .json 备份文件。',
+      };
+    }
+  };
+
   return (
     <div className="app-shell">
       {/* 顶部护眼导航与进度栏 */}
-      <header className="topbar">
+      <header className="topbar no-print">
         <div className="topbar-left">
           <button
             type="button"
@@ -160,9 +288,12 @@ export default function App() {
             <span>目录</span>
           </button>
 
-          <div className="progress-widget" aria-label={`学习进度：已掌握 ${masteredIds.length} 章，共 ${CHAPTERS.length} 章`}>
+          <div
+            className="progress-widget"
+            aria-label={`学习进度：已掌握 ${masteredIds.length} 章，共 ${CHAPTERS.length} 章`}
+          >
             <span className="progress-label">
-              学习进度：{masteredIds.length} / {CHAPTERS.length} 章
+              进度：{masteredIds.length}/{CHAPTERS.length} 章
             </span>
             <div className="progress-track" aria-hidden="true">
               <div className="progress-fill" style={{ width: `${progressPercent}%` }} />
@@ -174,15 +305,29 @@ export default function App() {
         <div className="topbar-actions">
           <button
             type="button"
-            className={`top-pill-btn ${activeView === 'tools' ? 'active' : ''}`}
-            onClick={() => {
-              setActiveView(activeView === 'tools' ? 'chapter' : 'tools');
-              setDrawerOpen(false);
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
+            className={`top-pill-btn ${activeView === 'cheatsheet' ? 'active' : ''}`}
+            onClick={() => switchView(activeView === 'cheatsheet' ? 'chapter' : 'cheatsheet')}
           >
-            <Wrench size={18} />
-            <span className="hide-xs">小工具</span>
+            <Flame size={17} />
+            <span>考前速记</span>
+          </button>
+
+          <button
+            type="button"
+            className={`top-pill-btn ${activeView === 'mock' ? 'active' : ''}`}
+            onClick={() => switchView(activeView === 'mock' ? 'chapter' : 'mock')}
+          >
+            <ClipboardList size={17} />
+            <span>模拟测验</span>
+          </button>
+
+          <button
+            type="button"
+            className={`top-pill-btn hide-mobile-bar ${activeView === 'tools' ? 'active' : ''}`}
+            onClick={() => switchView(activeView === 'tools' ? 'chapter' : 'tools')}
+          >
+            <Wrench size={17} />
+            <span>小工具</span>
           </button>
 
           <button
@@ -190,13 +335,9 @@ export default function App() {
             className={`top-pill-btn mistake-btn ${mistakes.length > 0 ? 'has-mistakes' : ''} ${
               activeView === 'mistakes' ? 'active' : ''
             }`}
-            onClick={() => {
-              setActiveView(activeView === 'mistakes' ? 'chapter' : 'mistakes');
-              setDrawerOpen(false);
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
+            onClick={() => switchView(activeView === 'mistakes' ? 'chapter' : 'mistakes')}
           >
-            <BookMarked size={18} />
+            <BookMarked size={17} />
             <span>错题本</span>
             {mistakes.length > 0 && <span className="count-badge">{mistakes.length}</span>}
           </button>
@@ -231,7 +372,7 @@ export default function App() {
         />
 
         {/* 左侧章节目录（手机端抽屉） */}
-        <aside className={`sidebar ${drawerOpen ? 'open' : ''}`} aria-label="课程章节目录">
+        <aside className={`sidebar no-print ${drawerOpen ? 'open' : ''}`} aria-label="课程章节目录">
           <div className="sidebar-brand">
             <h1 className="sidebar-brand-title">二级注册计量师</h1>
             <p className="sidebar-brand-sub">零基础大白话 · 适老化护眼备考堂</p>
@@ -288,15 +429,40 @@ export default function App() {
 
           <hr className="sidebar-divider" />
 
+          <div className="subject-heading">考前冲刺与工具</div>
           <div className="sidebar-quick-actions">
             <button
               type="button"
+              className={`chapter-nav-btn ${activeView === 'cheatsheet' ? 'active' : ''}`}
+              onClick={() => switchView('cheatsheet')}
+            >
+              <span
+                className="chapter-num-pill"
+                style={{ background: 'var(--warn-deep-bg)', color: 'var(--warn-primary)' }}
+              >
+                <Flame size={15} />
+              </span>
+              <span className="chapter-nav-text">考前高频速记（一页纸背诵）</span>
+            </button>
+
+            <button
+              type="button"
+              className={`chapter-nav-btn ${activeView === 'mock' ? 'active' : ''}`}
+              onClick={() => switchView('mock')}
+            >
+              <span
+                className="chapter-num-pill"
+                style={{ background: 'var(--info-soft)', color: 'var(--info-primary)' }}
+              >
+                <ClipboardList size={15} />
+              </span>
+              <span className="chapter-nav-text">随机模拟测验（20 题倒计时）</span>
+            </button>
+
+            <button
+              type="button"
               className={`chapter-nav-btn ${activeView === 'tools' ? 'active' : ''}`}
-              onClick={() => {
-                setActiveView('tools');
-                setDrawerOpen(false);
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
+              onClick={() => switchView('tools')}
             >
               <span className="chapter-num-pill">
                 <Wrench size={15} />
@@ -307,11 +473,7 @@ export default function App() {
             <button
               type="button"
               className={`chapter-nav-btn ${activeView === 'mistakes' ? 'active' : ''}`}
-              onClick={() => {
-                setActiveView('mistakes');
-                setDrawerOpen(false);
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
+              onClick={() => switchView('mistakes')}
             >
               <span
                 className="chapter-num-pill"
@@ -323,23 +485,49 @@ export default function App() {
               >
                 {mistakes.length}
               </span>
-              <span className="chapter-nav-text">我的错题本（考前突击）</span>
+              <span className="chapter-nav-text">我的错题本与备份</span>
+            </button>
+          </div>
+
+          <div className="sidebar-reset-corner">
+            <button
+              type="button"
+              className="sidebar-reset-btn"
+              onClick={() => setResetModalOpen(true)}
+            >
+              <RotateCcw size={15} />
+              <span>重置学习进度（考前二刷）</span>
             </button>
           </div>
         </aside>
 
         {/* 右侧学习主区域 */}
         <main className="main-content">
-          {activeView === 'mistakes' ? (
+          {activeView === 'cheatsheet' ? (
+            <CheatsheetView
+              onBack={() => switchView('chapter')}
+              onStartMock={() => switchView('mock')}
+            />
+          ) : activeView === 'mock' ? (
+            <MockExamView
+              onBack={() => switchView('chapter')}
+              onBulkAddMistakes={handleBulkAddMistakes}
+              onJumpToChapter={selectChapter}
+            />
+          ) : activeView === 'mistakes' ? (
             <MistakeBookView
               mistakes={mistakes}
+              masteredCount={masteredIds.length}
               onRemoveMistake={handleRemoveMistake}
               onClearAll={handleClearMistakes}
+              onExportBackup={handleExportBackup}
+              onImportBackup={handleImportBackup}
+              onRequestResetProgress={() => setResetModalOpen(true)}
               onJumpToChapter={selectChapter}
-              onBack={() => setActiveView('chapter')}
+              onBack={() => switchView('chapter')}
             />
           ) : activeView === 'tools' ? (
-            <ToolsView onBack={() => setActiveView('chapter')} />
+            <ToolsView onBack={() => switchView('chapter')} />
           ) : (
             <div className="content-container">
               {/* 章节头 */}
@@ -348,7 +536,7 @@ export default function App() {
                   <span className="subject-badge">{currentChapter.subjectName}</span>
                   <span className="time-badge">
                     <Clock size={16} />
-                    <span>预计阅读 {currentChapter.estimatedMinutes} 分钟</span>
+                    <span>预计阅读 {currentChapter.estimatedMinutes} 分钟 · 含 10 道仿真练习</span>
                   </span>
                 </div>
                 <h1 className="chapter-title">
@@ -364,7 +552,7 @@ export default function App() {
                   <span>
                     学习节奏建议：先看绿色<strong>「说人话」</strong>和蓝色
                     <strong>「举个例子」</strong>听明白，再重点背橙色
-                    <strong>「避坑口诀」</strong>，最后做完本页随堂测验，点底部大按钮打卡！
+                    <strong>「避坑口诀」</strong>，最后刷完本页 10 道随堂测验，点底部大按钮打卡！
                   </span>
                 </div>
               </section>
@@ -390,8 +578,9 @@ export default function App() {
               {currentChapter.embeddedTool === 'rounding' && <RoundingSimulator />}
               {currentChapter.embeddedTool === 'stats' && <StatsCalculator />}
 
-              {/* 每章随堂测验 */}
+              {/* 每章随堂测验（10 题：6 单选 + 4 多选） */}
               <ChapterQuiz
+                key={currentChapter.id}
                 chapterId={currentChapter.id}
                 questions={currentChapter.quiz}
                 onRecordMistake={handleRecordMistake}
@@ -402,7 +591,7 @@ export default function App() {
                 <p style={{ margin: 0, color: 'var(--text-secondary)', fontWeight: 600 }}>
                   {isCurrentMastered
                     ? '太棒了！这一章您已经打卡掌握，进度已自动保存在本机。'
-                    : '把上面的口诀顺一遍、随堂测验做完，就可以点下面大按钮打卡记录进度啦！'}
+                    : '把上面的口诀顺一遍、10 道随堂测验做完，就可以点下面大按钮打卡记录进度啦！'}
                 </p>
 
                 <button
@@ -432,7 +621,7 @@ export default function App() {
                     <span />
                   )}
 
-                  {nextChapter && (
+                  {nextChapter ? (
                     <button
                       type="button"
                       className="primary-btn"
@@ -443,13 +632,35 @@ export default function App() {
                       </span>
                       <ChevronRight size={19} />
                     </button>
+                  ) : (
+                    <button
+                      type="button"
+                      className="primary-btn"
+                      onClick={() => switchView('mock')}
+                    >
+                      <ClipboardList size={19} />
+                      <span>全 7 章学完啦！去考一套 20 题模拟卷</span>
+                    </button>
                   )}
                 </div>
               </footer>
+
+              {/* 底部贴心「3 步备考用法」说明卡片 */}
+              <StudyGuideCard />
             </div>
           )}
         </main>
       </div>
+
+      {/* 重置学习进度二次确认弹窗（防误点） */}
+      <ConfirmDialog
+        open={resetModalOpen}
+        title="确认重置全部学习进度？"
+        description={`重置后，您已打卡的 ${masteredIds.length} 章学习进度和错题本里的 ${mistakes.length} 道错题将会全部清空，回到第 1 章从头开始（您的“标准/大字”字号偏好会保留）。如果您只是想换手机，建议先去「错题本」点“导出备份”再重置！`}
+        confirmLabel="确认重置，重新开始"
+        onConfirm={handleResetAllProgress}
+        onCancel={() => setResetModalOpen(false)}
+      />
     </div>
   );
 }
