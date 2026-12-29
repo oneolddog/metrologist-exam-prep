@@ -586,7 +586,7 @@ export default function App() {
               >
                 <ClipboardList size={15} />
               </span>
-              <span className="chapter-nav-text">随机模拟测验（20 题倒计时）</span>
+              <span className="chapter-nav-text">模拟测验（20 题 / 40 题全真）</span>
             </button>
 
             <button
@@ -788,8 +788,20 @@ export default function App() {
                 </div>
               </footer>
 
-              {/* 底部贴心「3 步备考用法」说明卡片 */}
-              <StudyGuideCard />
+              {/* 底部贴心「我的上岸通关看板 + 3 步备考用法」卡片 */}
+              <StudyGuideCard
+                masteredCount={masteredIds.length}
+                totalChapters={CHAPTERS.length}
+                passedPapersCount={
+                  allPastPapers.filter((p) => paperBests[p.id]?.passed).length
+                }
+                totalPapers={allPastPapers.length}
+                mistakeCount={mistakes.length}
+                onGoPastPapers={() => switchView('past-papers')}
+                onGoCheatsheet={() => switchView('cheatsheet')}
+                onGoMock={() => switchView('mock')}
+                onGoMistakes={() => switchView('mistakes')}
+              />
             </div>
           )}
         </main>

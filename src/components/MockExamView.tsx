@@ -12,10 +12,15 @@ import {
   Trophy,
   BookOpen,
   AlertTriangle,
+  Zap,
+  ShieldCheck,
 } from 'lucide-react';
 import { CHAPTERS } from '../data/curriculum';
+import { BUILTIN_PAST_PAPERS } from '../data/pastPapers';
 import type { QuizQuestion } from '../types';
 import { scoreQuestion, formatScore } from '../utils/scoring';
+
+type ExamScale = 'quick20' | 'full40';
 
 interface MockExamViewProps {
   onBack: () => void;
@@ -23,9 +28,23 @@ interface MockExamViewProps {
   onJumpToChapter: (chapterId: string) => void;
 }
 
-const MOCK_DURATION_SECONDS = 25 * 60; // 25 分钟
-const TARGET_SINGLE_COUNT = 12; // 12 道单选 × 1 分 = 12 分
-const TARGET_MULTI_COUNT = 8; // 8 道多选 × 2 分 = 16 分（总分 28 分）
+const SCALE_CONFIG: Record<
+  ExamScale,
+  { label: string; singles: number; multis: number; durationMin: number }
+> = {
+  quick20: {
+    label: '日常 20 题小测（25 分钟）',
+    singles: 12,
+    multis: 8,
+    durationMin: 25,
+  },
+  full40: {
+    label: '全真 40 题耐力卷（50 分钟 · 折合 120 分）',
+    singles: 25,
+    multis: 15,
+    durationMin: 50,
+  },
+};
 
 function shuffleArray<T>(arr: T[]): T[] {
   const copy = [...arr];
@@ -37,40 +56,53 @@ function shuffleArray<T>(arr: T[]): T[] {
 }
 
 /**
- * 从全 7 章 70 道题中均衡随机抽取 20 道（12 单选 + 8 多选），
- * 尽量覆盖全部 7 章，让分章正确率分析更有参考价值。
+ * 从全站 145 道题库（7 章随堂题 + 5 套历年/盲区真题）均衡随机抽题：
+ * - 日常 20 题（12 单选 + 8 多选）
+ * - 全真 40 题（25 单选 + 15 多选），贴合真实考试题量耐力并按 120 分制（72 分及格）折算！
  */
-function generateBalancedMockPaper(): QuizQuestion[] {
+function generateBalancedMockPaper(scale: ExamScale): QuizQuestion[] {
+  const cfg = SCALE_CONFIG[scale];
+  const allPool: QuizQuestion[] = [
+    ...CHAPTERS.flatMap((c) => c.quiz),
+    ...BUILTIN_PAST_PAPERS.flatMap((p) => p.questions),
+  ];
+
   const pickedSingles: QuizQuestion[] = [];
   const pickedMultis: QuizQuestion[] = [];
   const usedIds = new Set<string>();
 
-  // 先确保每章至少抽 1 道单选和 1 道多选
+  // 确保 7 个章节均有覆盖
   for (const ch of CHAPTERS) {
-    const chSingles = shuffleArray(ch.quiz.filter((q) => q.type === 'single'));
-    const chMultis = shuffleArray(ch.quiz.filter((q) => q.type === 'multiple'));
-    if (chSingles[0]) {
-      pickedSingles.push(chSingles[0]);
-      usedIds.add(chSingles[0].id);
+    const chSingles = shuffleArray(
+      allPool.filter((q) => q.chapterId === ch.id && q.type === 'single')
+    );
+    const chMultis = shuffleArray(
+      allPool.filter((q) => q.chapterId === ch.id && q.type === 'multiple')
+    );
+    const takeSingle = scale === 'full40' ? 2 : 1;
+    const takeMulti = scale === 'full40' ? 2 : 1;
+
+    for (let i = 0; i < takeSingle && i < chSingles.length; i++) {
+      pickedSingles.push(chSingles[i]);
+      usedIds.add(chSingles[i].id);
     }
-    if (chMultis[0]) {
-      pickedMultis.push(chMultis[0]);
-      usedIds.add(chMultis[0].id);
+    for (let i = 0; i < takeMulti && i < chMultis.length; i++) {
+      pickedMultis.push(chMultis[i]);
+      usedIds.add(chMultis[i].id);
     }
   }
 
-  // 再从剩余池补足到 12 单选 + 8 多选
   const remainingSingles = shuffleArray(
-    CHAPTERS.flatMap((c) => c.quiz).filter((q) => q.type === 'single' && !usedIds.has(q.id))
+    allPool.filter((q) => q.type === 'single' && !usedIds.has(q.id))
   );
   const remainingMultis = shuffleArray(
-    CHAPTERS.flatMap((c) => c.quiz).filter((q) => q.type === 'multiple' && !usedIds.has(q.id))
+    allPool.filter((q) => q.type === 'multiple' && !usedIds.has(q.id))
   );
 
-  while (pickedSingles.length < TARGET_SINGLE_COUNT && remainingSingles.length > 0) {
+  while (pickedSingles.length < cfg.singles && remainingSingles.length > 0) {
     pickedSingles.push(remainingSingles.shift()!);
   }
-  while (pickedMultis.length < TARGET_MULTI_COUNT && remainingMultis.length > 0) {
+  while (pickedMultis.length < cfg.multis && remainingMultis.length > 0) {
     pickedMultis.push(remainingMultis.shift()!);
   }
 
@@ -88,13 +120,19 @@ export function MockExamView({
   onBulkAddMistakes,
   onJumpToChapter,
 }: MockExamViewProps) {
-  const [questions, setQuestions] = useState<QuizQuestion[]>(() => generateBalancedMockPaper());
+  const [scale, setScale] = useState<ExamScale>('quick20');
+  const [questions, setQuestions] = useState<QuizQuestion[]>(() =>
+    generateBalancedMockPaper('quick20')
+  );
   const [selections, setSelections] = useState<Record<string, string[]>>({});
   const [submitted, setSubmitted] = useState(false);
-  const [secondsLeft, setSecondsLeft] = useState(MOCK_DURATION_SECONDS);
+  const [secondsLeft, setSecondsLeft] = useState(SCALE_CONFIG.quick20.durationMin * 60);
   const [paused, setPaused] = useState(false);
   const [mistakesSaved, setMistakesSaved] = useState(false);
   const [reviewFilter, setReviewFilter] = useState<'all' | 'wrong'>('wrong');
+
+  const currentCfg = SCALE_CONFIG[scale];
+  const totalDurationSeconds = currentCfg.durationMin * 60;
 
   // 倒计时
   useEffect(() => {
@@ -113,6 +151,18 @@ export function MockExamView({
 
   const answeredCount = questions.filter((q) => (selections[q.id]?.length ?? 0) > 0).length;
 
+  const startWithScale = (nextScale: ExamScale) => {
+    setScale(nextScale);
+    setQuestions(generateBalancedMockPaper(nextScale));
+    setSelections({});
+    setSubmitted(false);
+    setSecondsLeft(SCALE_CONFIG[nextScale].durationMin * 60);
+    setPaused(false);
+    setMistakesSaved(false);
+    setReviewFilter('wrong');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const handleSelectOption = (q: QuizQuestion, key: string) => {
     if (submitted) return;
     setSelections((prev) => {
@@ -127,24 +177,13 @@ export function MockExamView({
     });
   };
 
-  const handleRestart = () => {
-    setQuestions(generateBalancedMockPaper());
-    setSelections({});
-    setSubmitted(false);
-    setSecondsLeft(MOCK_DURATION_SECONDS);
-    setPaused(false);
-    setMistakesSaved(false);
-    setReviewFilter('wrong');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
   const handleSubmitExam = () => {
     setSubmitted(true);
     setPaused(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  // 计算成绩与各章节正确率
+  // 计算成绩、120 分制折合分（72 分及格）与各章节正确率
   const report = useMemo(() => {
     let earned = 0;
     let totalMax = 0;
@@ -207,13 +246,15 @@ export function MockExamView({
     });
 
     const percent100 = totalMax > 0 ? Math.round((earned / totalMax) * 100) : 0;
-    const passed = percent100 >= 60;
+    const scaled120 = totalMax > 0 ? Math.round((earned / totalMax) * 120) : 0;
+    const passed = scaled120 >= 72;
     const chapterStats = Object.values(perChapter).filter((c) => c.questionCount > 0);
 
     return {
       earned,
       totalMax,
       percent100,
+      scaled120,
       passed,
       fullCorrectCount,
       partialCount,
@@ -249,16 +290,18 @@ export function MockExamView({
           <span>返回学习章节</span>
         </button>
 
-        <button type="button" className="secondary-btn" onClick={handleRestart}>
+        <button type="button" className="secondary-btn" onClick={() => startWithScale(scale)}>
           <RotateCcw size={17} />
-          <span>重新抽一套 20 题</span>
+          <span>重新抽一套新卷</span>
         </button>
       </div>
 
-      {/* 顶部模拟考状态栏 */}
+      {/* 顶部模拟考状态栏 + 20题/40题模式选择 */}
       <section className="chapter-hero">
         <div className="chapter-meta-row">
-          <span className="subject-badge">全科随机抽题 · 12 单选 + 8 多选（满分 28 分）</span>
+          <span className="subject-badge">
+            从全站 145 道题库随机抽题 · 覆盖全部 7 章与高频盲区
+          </span>
           {!submitted && (
             <div className="mock-timer-pill" aria-label="剩余时间">
               <Clock size={18} />
@@ -277,10 +320,37 @@ export function MockExamView({
           )}
         </div>
 
-        <h1 className="chapter-title">二级注册计量师 · 随机模拟测验（20 题）</h1>
+        <h1 className="chapter-title">
+          二级注册计量师 · {scale === 'quick20' ? '日常随机测验（20 题）' : '全真耐力模拟考（40 题）'}
+        </h1>
         <p className="chapter-tagline">
-          贴合真实考场计分：单选题每题 1 分；多选题每题 2 分，<strong>少选且全对每项得 0.5 分，错选或多选 0 分</strong>（拿不准的选项宁可不选！）。
+          贴合官方 120 分制（<strong>72 分及格线</strong>）：单选 1 分/题，多选 2 分/题（
+          <strong>少选且全对每项 0.5 分，错选/多选 0 分</strong>）。
         </p>
+
+        {/* 切换 20 题日常小测 vs 40 题全真耐力卷 */}
+        <div className="mock-scale-row" role="tablist" aria-label="选择模拟卷题量">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={scale === 'quick20'}
+            className={`mock-scale-btn ${scale === 'quick20' ? 'active' : ''}`}
+            onClick={() => startWithScale('quick20')}
+          >
+            <Zap size={17} />
+            <span>日常 20 题小测（12单+8多 · 25分钟）</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={scale === 'full40'}
+            className={`mock-scale-btn ${scale === 'full40' ? 'active' : ''}`}
+            onClick={() => startWithScale('full40')}
+          >
+            <ShieldCheck size={17} />
+            <span>全真 40 题耐力卷（25单+15多 · 折合120分/72分过）</span>
+          </button>
+        </div>
 
         {!submitted && (
           <div className="mock-progress-strip">
@@ -305,22 +375,28 @@ export function MockExamView({
         )}
       </section>
 
-      {/* 交卷后的成绩总评 + 分章正确率 + 一键收错题 */}
+      {/* 交卷后的成绩总评 + 120分制72分及格线对比 + 分章正确率 + 一键收错题 */}
       {submitted && (
         <section className="mock-report-card" aria-label="模拟考试成绩报告">
           <div className={`mock-score-banner ${report.passed ? 'passed' : 'need-work'}`}>
             <div className="mock-score-left">
               <div className="mock-score-tag">
                 <Trophy size={18} />
-                <span>{report.passed ? '恭喜达到及格线（≥60%）！' : '离及格线还差一点，多看解析马上提分！'}</span>
+                <span>
+                  {report.passed
+                    ? `恭喜达到官方 72 分及格线（折合 ${report.scaled120}/120 分）！`
+                    : `折合 ${report.scaled120}/120 分，离 72 分及格线还差 ${72 - report.scaled120} 分，补完下方低分章节就能稳过！`}
+                </span>
               </div>
               <div className="mock-score-big">
-                实得 <span>{formatScore(report.earned)}</span> / {report.totalMax} 分
-                <small>（折合百分制 {report.percent100} 分）</small>
+                折合 <span>{report.scaled120}</span> / 120 分
+                <small>
+                  （卷面实得 {formatScore(report.earned)}/{report.totalMax} 分 · {report.percent100}%）
+                </small>
               </div>
               <div className="mock-score-breakdown">
                 全对 {report.fullCorrectCount} 题 · 多选少选保分 {report.partialCount} 题 · 做错/未答{' '}
-                {report.wrongOrEmptyCount} 题 · 用时 {formatTimer(MOCK_DURATION_SECONDS - secondsLeft)}
+                {report.wrongOrEmptyCount} 题 · 用时 {formatTimer(totalDurationSeconds - secondsLeft)}
               </div>
             </div>
 
@@ -340,19 +416,35 @@ export function MockExamView({
                   </span>
                 </button>
               ) : (
-                <div className="perfect-score-pill">🎉 20 题全对满分！太厉害了！</div>
+                <div className="perfect-score-pill">🎉 整卷全对满分！太厉害了！</div>
               )}
 
-              <button type="button" className="secondary-btn" onClick={handleRestart}>
+              <button type="button" className="secondary-btn" onClick={() => startWithScale(scale)}>
                 <RotateCcw size={17} />
                 <span>再来一套新模拟卷</span>
               </button>
             </div>
           </div>
 
+          {/* 120分制 · 72分及格线可视化条 */}
+          <div className="passline-visual-box">
+            <div className="passline-labels">
+              <span>0 分</span>
+              <span className="passline-target-tag">官方及格线：72 分（60%）</span>
+              <span>满分 120 分</span>
+            </div>
+            <div className="passline-track">
+              <div
+                className={`passline-fill ${report.passed ? 'passed' : 'unpassed'}`}
+                style={{ width: `${Math.min(100, report.percent100)}%` }}
+              />
+              <div className="passline-marker" style={{ left: '60%' }} aria-hidden="true" />
+            </div>
+          </div>
+
           {/* 各章节得分率分析 */}
           <div className="chapter-accuracy-box">
-            <h2 className="chapter-accuracy-title">各章节得分率分析（哪章低就重点补哪章！）</h2>
+            <h2 className="chapter-accuracy-title">各章节得分率分析（哪章红条就先去补哪章！）</h2>
             <div className="chapter-accuracy-list">
               {report.chapterStats.map((stat) => {
                 const pct = stat.max > 0 ? Math.round((stat.earned / stat.max) * 100) : 0;
@@ -406,7 +498,7 @@ export function MockExamView({
               className={`cheat-filter-chip ${reviewFilter === 'all' ? 'active' : ''}`}
               onClick={() => setReviewFilter('all')}
             >
-              查看全部 20 题
+              查看全部 {questions.length} 题
             </button>
           </div>
         </section>
@@ -426,19 +518,18 @@ export function MockExamView({
         </div>
       ) : (
         <>
-          {/* 题目列表 */}
           {submitted && visibleDetails.length === 0 ? (
             <div className="empty-state-card" style={{ marginBottom: 28 }}>
               <h2 style={{ margin: '0 0 8px' }}>本次测验没有任何错题！</h2>
               <p style={{ margin: '0 0 16px', color: 'var(--text-secondary)' }}>
-                您可以切到「查看全部 20 题」回顾解析，或再抽一套新卷巩固手感。
+                您可以切到「查看全部 {questions.length} 题」回顾解析，或挑战 40 题全真耐力卷！
               </p>
               <button
                 type="button"
                 className="secondary-btn"
                 onClick={() => setReviewFilter('all')}
               >
-                查看全部 20 题解析
+                查看全部 {questions.length} 题解析
               </button>
             </div>
           ) : (
@@ -549,6 +640,12 @@ export function MockExamView({
                           <strong>大白话解析：</strong>
                           {q.plainExplanation}
                         </p>
+                        {q.pitfallTip && (
+                          <div className="pitfall-inline-tip">
+                            <strong>考场避坑点：</strong>
+                            {q.pitfallTip}
+                          </div>
+                        )}
                       </div>
                     )}
                   </article>
@@ -564,11 +661,11 @@ export function MockExamView({
                 已完成 {answeredCount} / {questions.length} 题
                 {answeredCount < questions.length
                   ? `（还有 ${questions.length - answeredCount} 题未选，也可以现在提前交卷看解析）`
-                  : '，全部答完啦！点下面大按钮交卷算分！'}
+                  : '，全部答完啦！点下面大按钮交卷折算 120 分制成绩！'}
               </p>
               <button type="button" className="master-big-btn" onClick={handleSubmitExam}>
                 <Trophy size={23} />
-                <span>交卷判分并查看各章正确率</span>
+                <span>交卷判分（对比 72 分及格线与各章正确率）</span>
               </button>
             </footer>
           )}
