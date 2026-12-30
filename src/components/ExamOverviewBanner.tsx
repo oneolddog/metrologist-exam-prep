@@ -83,6 +83,13 @@ export function ExamOverviewBanner() {
             <div className="exam-rule-item">
               <Info size={16} style={{ color: 'var(--warn-primary)', flexShrink: 0 }} />
               <span>
+                <strong>编写依据：</strong>
+                本系统紧扣官方统编教材<strong>《二级注册计量师基础知识及专业实务（第 5 版）》</strong>及国家核心计量规范，按零基础易懂顺序重编为 10 大章，学完即可覆盖两科核心必考点！
+              </span>
+            </div>
+            <div className="exam-rule-item">
+              <Info size={16} style={{ color: 'var(--warn-primary)', flexShrink: 0 }} />
+              <span>
                 <strong>多选保分：</strong>每科满分的 <strong>60%（60 分）</strong>即合格。多选题错选/多选 0 分，少选且全对每项得 0.5 分——拿不准宁可少选！
               </span>
             </div>

@@ -27,7 +27,7 @@ export function StudyGuideCard({
   if (masteredCount < totalChapters) {
     coachTip = `当前已完成 ${masteredCount}/${totalChapters} 章基础课。每天稳扎稳打看 1 章大白话 + 做完本页 10 道随堂题并打卡，10 天就能把全书 10 大模块彻底打通！`;
   } else if (passedPapersCount < Math.min(4, totalPapers)) {
-    coachTip = `全部 ${totalChapters} 章基础课已经打卡啦！下一步去「历年真题」把 6 套卷用模考模式刷到 60% 及格以上，上岸基本十拿九稳！`;
+    coachTip = `全部 ${totalChapters} 章基础课已经打卡啦！下一步去「历年真题」把 7 套卷用模考模式刷到 60% 及格以上，上岸基本十拿九稳！`;
   } else if (mistakeCount > 0) {
     coachTip = `基础和真题都过关啦！现在只剩最后一步：去「错题本」把剩余的 ${mistakeCount} 道错题逐个弄懂移出，再考一套 40 题全真耐力卷过 60 分（二级满分 100 分/60 分及格），稳稳上岸！`;
   } else {
@@ -73,7 +73,7 @@ export function StudyGuideCard({
       <div className="readiness-quick-links">
         <button type="button" className="secondary-btn backup-sm-btn" onClick={onGoPastPapers}>
           <FileText size={16} />
-          <span>刷 6 套真题/补漏卷</span>
+          <span>刷 7 套真题/冲刺卷</span>
         </button>
         <button type="button" className="secondary-btn backup-sm-btn" onClick={onGoCheatsheet}>
           <Flame size={16} />
@@ -108,7 +108,7 @@ export function StudyGuideCard({
           </span>
         </li>
         <li>
-          <strong>第 11～22 天：分科刷「历年真题」6 套卷（含盲区卷与终极补完卷）</strong>
+          <strong>第 11～22 天：分科刷「历年真题」7 套卷（含盲区/补完/管理体系压轴卷）</strong>
           <span>
             先用「背题/练习模式」把安全防护、注册制度、建标 En 验证、标准物质、比对审核与 0.29d 摸透，再用「模考模式」测试过 60% 及格线。
           </span>

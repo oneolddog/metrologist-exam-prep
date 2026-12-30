@@ -3,12 +3,14 @@ import { SUBJECT1_PAST_PAPERS } from './pastPapersS1';
 import { SUBJECT2_PAST_PAPERS } from './pastPapersS2';
 import { BLINDSPOT_PAST_PAPER } from './pastPapersBlindspot';
 import { COMPLETE_SYLLABUS_PAPER } from './pastPapersComplete';
+import { FINAL_SPRINT_PAPER } from './pastPapersFinal';
 
 export const BUILTIN_PAST_PAPERS: PastPaperSet[] = [
   ...SUBJECT1_PAST_PAPERS,
   ...SUBJECT2_PAST_PAPERS,
   BLINDSPOT_PAST_PAPER,
   COMPLETE_SYLLABUS_PAPER,
+  FINAL_SPRINT_PAPER,
 ];
 
 export const PAST_PAPER_JSON_TEMPLATE = `{

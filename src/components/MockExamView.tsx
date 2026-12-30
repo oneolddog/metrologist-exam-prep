@@ -298,7 +298,7 @@ export function MockExamView({
       <section className="chapter-hero">
         <div className="chapter-meta-row">
           <span className="subject-badge">
-            从全站 190 道题库随机抽题 · 覆盖 10 章官方大纲与高频盲区
+            从全站 205 道题库随机抽题 · 覆盖 10 章官方大纲与高频盲区
           </span>
           {!submitted && (
             <div className="mock-timer-pill" aria-label="剩余时间">

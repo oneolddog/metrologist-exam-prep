@@ -379,7 +379,7 @@ export function PastPapersView({
             <ShieldAlert size={19} style={{ flexShrink: 0, marginTop: 2 }} />
             <span>
               <strong>来源如实说明：</strong>
-              内置 6 套卷（含 4 套分科真题/高仿卷 + 2 套高频盲区与大纲终极补完卷）由近年公开考生回忆的高频真题考点与按真题命题风格编写的高仿题组成，每道题右上角均明确标注
+              内置 7 套卷（含 4 套分科真题/高仿卷 + 3 套盲区/补完/压轴冲刺卷）由近年公开考生回忆的高频真题考点与按真题命题风格编写的高仿题组成，每道题右上角均明确标注
               <strong>「经典真题回忆」</strong>或<strong>「真题风格高仿」</strong>
               ，绝不冒充官方原卷。若您今后在网上收集到完整真题，可随时点右上角
               <strong>「+ 导入真题 JSON」</strong>直接贴进来刷！

@@ -83,6 +83,16 @@ export const HARD_NUMBERS: HardNumberItem[] = [
     label: '二级计量师多选题真实给分规则',
     note: '全对 2 分；少选全对每个选项 0.5 分；错选/多选 1 个整题 0 分——拿不准宁可不选！',
   },
+  {
+    value: '每年至少 1 次',
+    label: '内部审核与管理评审周期',
+    note: '内审由质量负责人组织（查符合性，不审自己工作）；管评由最高管理者主持（查适宜性、充分性、有效性），通常均每年至少 1 次！',
+  },
+  {
+    value: '1/2 MPEV',
+    label: '一般压力表轻敲位移合格红线',
+    note: '压力表算示值误差看“轻敲后”读数；回程误差 ≤ MPEV；轻敲位移更严，≤ 1/2 MPEV！',
+  },
 ];
 
 export const CODE_AND_BADGE_ITEMS: CodeTagItem[] = [
@@ -157,6 +167,12 @@ export const CODE_AND_BADGE_ITEMS: CodeTagItem[] = [
     meaning: '国家一级 / 二级标准物质代号',
     tip: '有证标准物质（CRM）附带证书与不确定度；一级 GBW，二级 GBW(E)。',
     tone: 'good',
+  },
+  {
+    code: 'CNAS（17025）',
+    meaning: '自愿性实验室认可（国际互认）',
+    tip: '认委会评审，6 年有效；与政府强制 CMA 区分，未经授权不可凭 CNAS 开展强检。',
+    tone: 'info',
   },
 ];
 
@@ -258,5 +274,10 @@ export const MASTER_MNEMONICS: MnemonicItem[] = [
     chapter: '终极补完',
     topic: '比对审核与系统误差消除',
     rhyme: '星形环形花瓣形，测量审核一对一，满意都看 |En| ≤ 1；替代交换消恒偏，对称测量消线漂；均匀根三、反正弦根二、三角根六！',
+  },
+  {
+    chapter: '管理体系',
+    topic: '内审管评与纠正预防',
+    rhyme: '内审质量负责人查符合，管评大老板查适宜充分有效；纠正改眼前，纠措除根因，预防堵未然；手册程序作业记录四层楼！',
   },
 ];
